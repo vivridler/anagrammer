@@ -23,7 +23,7 @@ normal app and works offline (except clue scanning the first time, which downloa
    followed, and the grid is used to repair misread clue numbers and fill in missing (lengths).
 3. **Solve** – tap a square (tap again to switch Across/Down), type with the built-in keyboard, tap the clue bar
    to switch direction, swipe it left/right for the next/previous clue, ☰ for the clue list. The keyboard's
-   bottom-left key toggles pencil mode (grey letters for guesses). A timer runs under the title.
+   bottom-left key switches pens: black, pencil (grey, for guesses) and red. A timer runs under the title.
 4. **Fix mistakes if you spot one** – ⋯ → *Edit this clue* edits that clue with the photo beside it;
    ⋯ → *Edit clues* shows all clues under the zoomable photo; ⋯ → *Fix grid* lets you move the grid corners and
    toggle squares over the photo. ⋯ also has *Show photo*, the anagram helper, re-reading the clues, *Details*
