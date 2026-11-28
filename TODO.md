@@ -86,8 +86,8 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [x] **Letter count after the header definition**, crossword-style, e.g. "slightly angry; cross (7)".
 - [x] **New icon** – the squircle outline divided into four quadrants: bottom-right black, a "1" in the top-left
   corner of the top-left quadrant, like a tiny crossword.
-- [x] **Sort by edit date** – an *Edited* chip sorts by when each puzzle was last worked on (newest first; tap again
-  to flip).
+- [x] **Sort by edit date** – an *Edited* chip sorts by when each puzzle was last changed: letters, clues, grid or
+  details (newest first; tap again to flip). Just opening a puzzle doesn't count.
 - [x] **References vs linked answers** – "13 21-down stuck in… (5)" is a reference, not a two-part answer: a leading
   entry number only links when the clue's (lengths) cover both entries. Existing puzzles are fixed when opened.
 - [x] **Filter by source / setter** – press and hold the Source or Setter chip to pick one value to show (with counts,
