@@ -502,3 +502,10 @@ body { background: var(--surface); }
 .key.pencil-key[data-pen="pencil"] { color: #fff; background: #8a94a6; }
 .key.pencil-key[data-pen="red"] { color: #fff; background: var(--red-ink); }
 .kbd.red .key:not(.pencil-key) { color: var(--red-ink); }
+
+/* ---- puzzle list: answers line, date beside the status, more room ---- */
+.library .first-last { margin: 4px 0 2px; font-size: 15px; letter-spacing: .03em; color: var(--text); }
+.library .nowrap { white-space: nowrap; }
+.library .sub { margin-top: 7px; display: flex; align-items: baseline; gap: 10px; }
+.library .sub .status { flex: 1; min-width: 0; }
+.library .sub .date { flex: none; font-size: 13px; }

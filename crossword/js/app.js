@@ -462,17 +462,37 @@ function firstClue(p) {
   return '';
 }
 
-// "28% · 25:41"; finished: "100% · 26:06 · WAY — ARC UP" (first answer in — last answer in).
+// "28% · 25:41"; finished: "100% · 26:06".
 function statusLine(p) {
   if (jobs.has(p.id)) return 'Reading clues…';
-  if (p.completedTime != null) {
-    const fl = p.finishSummary;
-    const foiLoi = fl && fl.first && fl.last ? `${fl.first.answer} — ${fl.last.answer}` : '';
-    return ['100%', fmtTime(p.completedTime), foiLoi].filter(Boolean).join(' · ');
-  }
+  if (p.completedTime != null) return ['100%', fmtTime(p.completedTime)].join(' · ');
   const pct = progressOf(p);
   const parts = [pct === null ? '' : `${pct}%`, p.timeMs >= 1000 ? fmtTime(p.timeMs) : ''].filter(Boolean);
   return parts.join(' · ') || 'Not started';
+}
+
+// First answer in — last answer in, for the puzzle list: "YOU HAVE MY WORD — ORIENT EXPRESS" once finished,
+// just the first answer so far while in progress, or '' if nothing has been recorded.
+function firstLastLine(p) {
+  const fl = p.finishSummary;
+  if (p.completedTime != null && fl && fl.first) {
+    const sameAnswer = !fl.last || fl.last.name === fl.first.name;   // only one answer was recorded
+    return sameAnswer ? fl.first.answer : `${fl.first.answer} — ${fl.last.answer}`;
+  }
+  if (p.completedTime != null) return '';
+  const entries = Object.entries(p.answerLog || {}).sort((a, b) => a[1].t - b[1].t);
+  if (!entries.length) return '';
+  const [key, v] = entries[0];
+  const [d, n] = key.split(':');
+  const clue = (p.clues && p.clues[d] && p.clues[d][n]) || '';
+  return P.formatAnswer(v.letters, P.parseEnumeration(P.clueBody(clue)));
+}
+
+// The 1-across quotation, keeping its last word with the (lengths) so they wrap together.
+function clueQuote(text) {
+  const m = text.match(/^(.*?)(\S+\s*\([^)]*\))\s*$/);
+  if (!m) return [text];
+  return [m[1], h('span', { class: 'nowrap' }, m[2])];
 }
 
 function addMenu() {
@@ -676,13 +696,15 @@ async function homeView() {
       return;
     }
     listEl.replaceChildren(...sortPuzzles(shown, key, dir).map(p => {
-      const clue = firstClue(p);
+      // First/last answers in when recorded, otherwise the first clue.
+      const answers = firstLastLine(p);
+      const clue = answers ? '' : firstClue(p);
       return h('li', { onclick: () => go(`#/p/${p.id}/solve`) },
-        h('div', { class: 'row1' },
-          h('span', { class: 'title' }, displayTitle(p)),
-          h('span', { class: 'date' }, fmtDay(metaOf(p).date))),
-        clue ? h('div', { class: 'first-clue' }, clue) : null,
-        h('div', { class: 'sub' }, statusLine(p)));
+        h('div', { class: 'row1' }, h('span', { class: 'title' }, displayTitle(p))),
+        answers ? h('div', { class: 'first-last' }, answers) : clue ? h('div', { class: 'first-clue' }, clueQuote(clue)) : null,
+        h('div', { class: 'sub' },
+          h('span', { class: 'status' }, statusLine(p)),
+          h('span', { class: 'date' }, fmtDay(metaOf(p).date))));
     }));
   }
   render();
