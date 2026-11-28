@@ -171,6 +171,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 window.addEventListener('pagehide', flushSave);
 
 function resetFill(p) { p.fill = new Array(p.rows * p.cols).fill(''); }
+// When the puzzle was last actually changed (letters, clues, grid, details) - not just opened or viewed.
+function markEdited(p) { p.edited = Date.now(); }
 const numbering = p => P.numberGrid(p.rows, p.cols, p.blocks);
 
 // ---------- background clue reading ----------
@@ -436,7 +438,7 @@ function sortPuzzles(list, key, dir) {
   const byDate = (a, b) => metaOf(b).date.localeCompare(metaOf(a).date) || (b.created || 0) - (a.created || 0);
   const cmp = {
     date: byDate,
-    edited: (a, b) => (b.updated || 0) - (a.updated || 0), // last saved, i.e. last worked on
+    edited: (a, b) => (b.edited || b.created || 0) - (a.edited || a.created || 0), // last actually changed
     source: (a, b) => metaOf(a).source.localeCompare(metaOf(b).source, undefined, { sensitivity: 'base' }),
     setter: (a, b) => metaOf(a).setter.localeCompare(metaOf(b).setter, undefined, { sensitivity: 'base' }),
   }[key];
@@ -581,6 +583,9 @@ function backupMenu() {
 async function homeView() {
   const headerWord = crossWord(); // { word, pos, label, def }
   const all = (await DB.listPuzzles()).map(p => cache.get(p.id) || p);
+  for (const p of all) {
+    if (p.edited == null) { p.edited = p.updated || p.created || Date.now(); DB.putPuzzleRaw(p); }
+  }
   let key = store.get('squares.sort', 'date');
   if (!SORTS[key]) key = 'date';
   let dir = store.get('squares.sortDir', 'desc');
@@ -803,7 +808,7 @@ async function cornersView(p) {
     p.corners[active] = toImage(e.clientX - r.left + pointer.dx, e.clientY - r.top + pointer.dy);
     draw();
   });
-  const end = () => { if (active >= 0) { active = -1; saveSoon(p); draw(); } };
+  const end = () => { if (active >= 0) { active = -1; markEdited(p); saveSoon(p); draw(); } };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
@@ -814,6 +819,7 @@ async function cornersView(p) {
     const ctx = c.getContext('2d');
     ctx.translate(IH / 2, IW / 2); ctx.rotate(dir * Math.PI / 2); ctx.drawImage(img, -IW / 2, -IH / 2);
     p.image = await canvasToBlob(c, 0.9);
+    markEdited(p);
     p.imageWidth = IH;
     p.corners = null;
     p.detectedFor = null;
@@ -915,11 +921,13 @@ async function gridView(p) {
     const v = p.blocks[i] ? 0 : 1;
     const cellsToSet = symmetric ? [i, p.rows * p.cols - 1 - i] : [i];
     for (const j of cellsToSet) { p.blocks[j] = v; p.fill[j] = ''; }
+    markEdited(p);
     saveSoon(p);
     draw();
   });
 
   function setSize(rows, cols) {
+    markEdited(p);
     p.rows = Math.min(30, Math.max(3, rows));
     p.cols = Math.min(30, Math.max(3, cols));
     p.blocks = warpGray ? V.classifyCells(warpGray, p.rows, p.cols) : new Array(p.rows * p.cols).fill(0);
@@ -1072,6 +1080,7 @@ async function cluesView(p) {
             if (!rec[d].length) continue;
             const box = boxes[d];
             box.value = (box.value.trim() ? box.value.trim() + '\n' : '') + P.cluesToText(rec[d]);
+            markEdited(p);
           }
           refresh();
           s.close();
@@ -1096,7 +1105,7 @@ async function cluesView(p) {
     boxes[dir] = h('textarea', {
       spellcheck: 'false', rows: 8,
       placeholder: `1 ${dir === 'across' ? 'Feline pet (3)' : 'Opposite of up (4)'}\n2 …`,
-      oninput: refresh,
+      oninput: () => { markEdited(p); refresh(); },
     });
     boxes[dir].value = p.cluesText[dir] || '';
     status[dir] = h('span', { class: 'status' });
@@ -1494,6 +1503,7 @@ async function solveView(p) {
     if (target) { dir = target[0].dir; sel = target[1]; update(); } else selectWord(next, false);
   }
   function type(ch) {
+    markEdited(p);
     p.fill[sel] = ch;
     p.pencil[sel] = p.penMode === 'pencil';
     p.red[sel] = p.penMode === 'red';
@@ -1510,6 +1520,7 @@ async function solveView(p) {
     changed();
   }
   function backspace() {
+    markEdited(p);
     const before = sel;
     if (p.fill[sel]) p.fill[sel] = '';
     else {
@@ -1586,6 +1597,7 @@ async function solveView(p) {
     input.value = clueText(w);
     const save = () => {
       p.cluesText[w.dir] = P.setClueLine(p.cluesText[w.dir], w.num, input.value);
+      markEdited(p);
       p.clues = P.cluesFromText(p.cluesText);
       saveSoon(p);
       refreshClues();
@@ -1652,7 +1664,7 @@ async function solveView(p) {
       h('button', { onclick: () => {
         if (!confirm('Clear all your answers and reset the timer?')) return;
         stopTimer();
-        resetFill(p); p.pencil = new Array(N).fill(false); p.red = new Array(N).fill(false); p.answerLog = {}; p.finishSummary = null;
+        resetFill(p); p.pencil = new Array(N).fill(false); p.red = new Array(N).fill(false); p.answerLog = {}; p.finishSummary = null; markEdited(p);
         p.timeMs = 0; p.completedTime = null;
         startTimer(); renderTimer(); changed(); s.close();
       } }, '🧹  Clear answers'),
@@ -1684,6 +1696,7 @@ async function solveView(p) {
       h('div', { class: 'toolbar flat' }, h('span', { class: 'grow' }, ), h('button', {
         class: 'primary', onclick: () => {
           p.meta = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value.trim()]));
+          markEdited(p);
           if (!p.meta.date) p.meta.date = isoDay(p.created || Date.now());
           titleEl.textContent = displayTitle(p);
           saveSoon(p);
