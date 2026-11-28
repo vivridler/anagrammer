@@ -74,8 +74,10 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [x] **First and last answers in** – when a puzzle is finished, a panel shows the time plus the first and last
   answers entered (clue, answer laid out by its lengths, and the time each went in). Only answers in normal
   (non-pencil) letters count; changing a completed answer re-times it. Recorded from 21 Nov onwards.
-- [x] **First/last in on the puzzle list** – finished puzzles show "100% · 26:06 · WAY — ARC UP" (first answer in —
-  last answer in); "✓ Finished" and the stopwatch emoji removed.
+- [x] **First/last in on the puzzle list** – in place of 1-across: "YOU HAVE MY WORD — ORIENT EXPRESS" (first answer in —
+  last answer in) once finished, the first answer so far while in progress; 1-across only when nothing's recorded.
+- [x] **Puzzle list layout** – date moved beside the status (so setters' full names show), 1-across keeps its last word
+  with the (lengths) when wrapping, a little more space above the status line.
 - [x] **Header text colour in dark mode** – white outlines and letters on the squares, and a white outline around the
   trailing black square.
 - [ ] **Search** – a search bar on the puzzles screen that searches the full text of clues and answers.
