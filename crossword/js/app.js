@@ -1159,6 +1159,9 @@ async function solveView(p) {
   const clueText = w => (p.clues[w.dir] && p.clues[w.dir][w.num]) || '';
   const wordOf = (i, d) => { const k = (d === 'across' ? num.acrossOf : num.downOf)[i]; return k < 0 ? null : num[d][k]; };
   if (!p.pencil || p.pencil.length !== N) p.pencil = new Array(N).fill(false);
+  if (!p.red || p.red.length !== N) p.red = new Array(N).fill(false);
+  // Pen: 'ink' (black), 'pencil' (grey, tentative) or 'red' (red ink). Older puzzles stored pencilMode.
+  if (!p.penMode) p.penMode = p.pencilMode ? 'pencil' : 'ink';
 
   // Answers spread over several entries (e.g. 24-across + 2-down) act as one.
   let groups = new Map();
@@ -1225,17 +1228,21 @@ async function solveView(p) {
   // clue bar
   const clueLabel = h('div', { class: 'clue-text' });
   const PENCIL_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path stroke="currentColor" stroke-width="2" d="M13.5 7.1l3.4 3.4"/></svg>';
-  // Pencil mode lives on the keyboard's bottom-left key.
+  // The pen lives on the keyboard's bottom-left key: each tap moves Black → Pencil → Red → Black.
+  const PENS = ['ink', 'pencil', 'red'];
+  const PEN_NAMES = { ink: 'Black pen', pencil: 'Pencil', red: 'Red pen' };
   const pencilKey = h('button', {
-    class: 'key wide pencil-key', 'aria-label': 'Pencil mode', title: 'Pencil mode: enter letters in grey',
-    onpointerdown: e => { e.preventDefault(); setPencil(!p.pencilMode); },
+    class: 'key wide pencil-key',
+    onpointerdown: e => { e.preventDefault(); setPen(PENS[(PENS.indexOf(p.penMode) + 1) % PENS.length]); },
   });
   pencilKey.innerHTML = PENCIL_SVG;
-  function setPencil(on) {
-    p.pencilMode = on;
-    pencilKey.classList.toggle('on', on);
-    pencilKey.setAttribute('aria-pressed', on ? 'true' : 'false');
-    keyboard && keyboard.classList.toggle('pencil', on);
+  function setPen(mode) {
+    p.penMode = PENS.includes(mode) ? mode : 'ink';
+    delete p.pencilMode;
+    pencilKey.dataset.pen = p.penMode;
+    pencilKey.setAttribute('aria-label', `${PEN_NAMES[p.penMode]}. Tap to change pen.`);
+    pencilKey.title = PEN_NAMES[p.penMode];
+    if (keyboard) { keyboard.classList.toggle('pencil', p.penMode === 'pencil'); keyboard.classList.toggle('red', p.penMode === 'red'); }
     saveSoon(p);
   }
   // Clue bar: swipe left/right for the next/previous clue, tap to switch Across/Down.
@@ -1335,6 +1342,7 @@ async function solveView(p) {
       c.classList.toggle('sel', i === sel);
       c.classList.toggle('word', inWord.has(i) && i !== sel);
       c.classList.toggle('pencil', !!(p.fill[i] && p.pencil[i]));
+      c.classList.toggle('red', !!(p.fill[i] && p.red[i] && !p.pencil[i]));
       c.letter.textContent = p.fill[i] || '';
     }
     if (w) {
@@ -1487,7 +1495,8 @@ async function solveView(p) {
   }
   function type(ch) {
     p.fill[sel] = ch;
-    p.pencil[sel] = !!p.pencilMode;
+    p.pencil[sel] = p.penMode === 'pencil';
+    p.red[sel] = p.penMode === 'red';
     logAnswersAt(sel);
     const w = wordOf(sel, dir);
     if (w) {
@@ -1512,6 +1521,7 @@ async function solveView(p) {
       else if (prevPart) { dir = prevPart.dir; sel = prevPart.cells[prevPart.cells.length - 1]; p.fill[sel] = ''; }
     }
     p.pencil[sel] = false;
+    p.red[sel] = false;
     logAnswersAt(before); logAnswersAt(sel);
     changed();
   }
@@ -1642,7 +1652,7 @@ async function solveView(p) {
       h('button', { onclick: () => {
         if (!confirm('Clear all your answers and reset the timer?')) return;
         stopTimer();
-        resetFill(p); p.pencil = new Array(N).fill(false); p.answerLog = {}; p.finishSummary = null;
+        resetFill(p); p.pencil = new Array(N).fill(false); p.red = new Array(N).fill(false); p.answerLog = {}; p.finishSummary = null;
         p.timeMs = 0; p.completedTime = null;
         startTimer(); renderTimer(); changed(); s.close();
       } }, '🧹  Clear answers'),
@@ -1701,7 +1711,7 @@ async function solveView(p) {
     h('div', { class: 'solve-main' }, gridWrap, clueList),
     clueBar, keyboard));
   refreshClues();
-  setPencil(!!p.pencilMode);
+  setPen(p.penMode);
   // Older puzzles finished before the timer existed.
   if (p.completedTime == null && isComplete()) p.completedTime = p.timeMs;
   startTimer();

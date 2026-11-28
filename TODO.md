@@ -92,6 +92,8 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   entry number only links when the clue's (lengths) cover both entries. Existing puzzles are fixed when opened.
 - [x] **Filter by source / setter** – press and hold the Source or Setter chip to pick one value to show (with counts,
   including "No source/setter", or All); the chip then shows that value (e.g. "DA"); remembered; tap still sorts.
+- [x] **Red pen** – the keyboard's bottom-left key cycles Black → Pencil → Red; red letters count as answers (unlike
+  pencil); the key and letter keys show the current pen's colour.
 
 ## Notes on how these work
 

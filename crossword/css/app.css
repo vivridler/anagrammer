@@ -493,3 +493,12 @@ body { background: var(--surface); }
 .vf-name { flex: 1; }
 .vf-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .filter-empty { text-align: center; margin-top: 24px; }
+
+/* ---- pens: black (default), pencil (grey), red ---- */
+:root { --red-ink: #d4202a; }
+@media (prefers-color-scheme: dark) { :root { --red-ink: #e11d2e; } }
+.cell.red .l { color: var(--red-ink); }
+.key.pencil-key[data-pen="ink"] { color: var(--key-text); background: var(--key); }
+.key.pencil-key[data-pen="pencil"] { color: #fff; background: #8a94a6; }
+.key.pencil-key[data-pen="red"] { color: #fff; background: var(--red-ink); }
+.kbd.red .key:not(.pencil-key) { color: var(--red-ink); }
