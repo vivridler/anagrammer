@@ -1267,15 +1267,15 @@ async function solveView(p) {
     class: 'key wide pencil-key',
     onpointerdown: e => {
       e.preventDefault();
-      // While pencil letters are on the grid, skip red: Black <-> Pencil.
-      const pencilUsed = p.fill.some((v, i) => v && p.pencil[i]);
-      const cycle = pencilUsed ? ['ink', 'pencil'] : PENS;
-      const at = cycle.indexOf(p.penMode);
-      setPen(cycle[(at + 1) % cycle.length]);
+      // Black -> Pencil -> Red -> Black, except that after actually writing in pencil the next tap goes
+      // straight back to Black (pencil is never followed by red); just passing through Pencil still reaches Red.
+      if (p.penMode === 'pencil' && p.pencilWritten) setPen('ink');
+      else setPen(PENS[(PENS.indexOf(p.penMode) + 1) % PENS.length]);
     },
   });
   pencilKey.innerHTML = PENCIL_SVG;
   function setPen(mode) {
+    if (mode !== p.penMode) p.pencilWritten = false;   // a fresh stint with this pen
     p.penMode = PENS.includes(mode) ? mode : 'ink';
     delete p.pencilMode;
     pencilKey.dataset.pen = p.penMode;
@@ -1537,6 +1537,7 @@ async function solveView(p) {
     p.fill[sel] = ch;
     p.pencil[sel] = p.penMode === 'pencil';
     p.red[sel] = p.penMode === 'red';
+    if (p.penMode === 'pencil') p.pencilWritten = true;
     logAnswersAt(sel);
     const w = wordOf(sel, dir);
     if (w) {
