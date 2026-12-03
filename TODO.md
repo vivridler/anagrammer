@@ -96,6 +96,9 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   including "No source/setter", or All); the chip then shows that value (e.g. "DA"); remembered; tap still sorts.
 - [x] **Red pen** – the keyboard's bottom-left key cycles Black → Pencil → Red; red letters count as answers (unlike
   pencil); the key and letter keys show the current pen's colour.
+- [x] **Pen key skips red while pencil is on the grid** (alternates Black ↔ Pencil until the pencil letters are gone).
+- [x] **Cursor skips filled squares** when typing: next empty square in the answer, else an earlier gap, else the next
+  square (so a full answer can still be corrected).
 
 ## Notes on how these work
 
