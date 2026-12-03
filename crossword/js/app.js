@@ -1265,7 +1265,14 @@ async function solveView(p) {
   const PEN_NAMES = { ink: 'Black pen', pencil: 'Pencil', red: 'Red pen' };
   const pencilKey = h('button', {
     class: 'key wide pencil-key',
-    onpointerdown: e => { e.preventDefault(); setPen(PENS[(PENS.indexOf(p.penMode) + 1) % PENS.length]); },
+    onpointerdown: e => {
+      e.preventDefault();
+      // While pencil letters are on the grid, skip red: Black <-> Pencil.
+      const pencilUsed = p.fill.some((v, i) => v && p.pencil[i]);
+      const cycle = pencilUsed ? ['ink', 'pencil'] : PENS;
+      const at = cycle.indexOf(p.penMode);
+      setPen(cycle[(at + 1) % cycle.length]);
+    },
   });
   pencilKey.innerHTML = PENCIL_SVG;
   function setPen(mode) {
@@ -1533,12 +1540,13 @@ async function solveView(p) {
     logAnswersAt(sel);
     const w = wordOf(sel, dir);
     if (w) {
-      const parts = groupWords(w);
-      const pos = w.cells.indexOf(sel);
-      const nextPart = parts[parts.indexOf(w) + 1];
-      if (pos < w.cells.length - 1) sel = w.cells[pos + 1];
-      else if (nextPart) { dir = nextPart.dir; sel = nextPart.cells[0]; }   // carry on into the next part
-      // On the answer's last square: stay put (swipe the clue bar to move on).
+      // The whole answer in order, across all its parts: [[word, cell], ...]
+      const seq = groupWords(w).flatMap(x => x.cells.map(i => [x, i]));
+      const at = seq.findIndex(([x, i]) => x === w && i === sel);
+      // Next empty square after this one (skipping filled ones), else an earlier gap, else just the next square.
+      const target = seq.slice(at + 1).find(([, i]) => !p.fill[i]) || seq.slice(0, at).find(([, i]) => !p.fill[i]) || seq[at + 1];
+      if (target) { dir = target[0].dir; sel = target[1]; }
+      // On the answer's last square with nothing left to fill: stay put (swipe the clue bar to move on).
     }
     changed();
   }
