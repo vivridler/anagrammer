@@ -98,6 +98,7 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   pencil); the key and letter keys show the current pen's colour.
 - [x] **Pen key: no red straight after pencil** – after writing in pencil, the next tap goes back to Black; passing
   through Pencil without writing still reaches Red. Letters already on the grid don't matter.
+  Puzzles always open with the black pen.
 - [x] **Cursor skips filled squares** when typing: next empty square in the answer, else an earlier gap, else the next
   square (so a full answer can still be corrected).
 

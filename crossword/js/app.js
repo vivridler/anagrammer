@@ -1756,7 +1756,9 @@ async function solveView(p) {
     h('div', { class: 'solve-main' }, gridWrap, clueList),
     clueBar, keyboard));
   refreshClues();
-  setPen(p.penMode);
+  // Every puzzle opens with the black pen.
+  p.pencilWritten = false;
+  setPen('ink');
   // Older puzzles finished before the timer existed.
   if (p.completedTime == null && isComplete()) p.completedTime = p.timeMs;
   startTimer();
