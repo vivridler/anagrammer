@@ -1287,32 +1287,85 @@ async function solveView(p) {
   // Clue bar: swipe left/right for the next/previous clue, tap to switch Across/Down.
   const clueNum = h('div', { class: 'clue-num' });
   const clueSlide = h('div', { class: 'clue-slide' }, clueNum, clueLabel);
-  const clueBar = h('div', { class: 'cluebar', role: 'button', 'aria-label': 'Clue: swipe for next or previous, tap to switch direction' }, clueSlide);
+  const clueBar = h('div', { class: 'cluebar', role: 'button', 'aria-label': 'Clue: swipe for next or previous, tap to switch direction, press and hold to look it up' }, clueSlide);
   let swipe = null;
   clueBar.addEventListener('pointerdown', e => {
     e.preventDefault();
-    swipe = { x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, ref: refTarget(e.target) };
+    const s = swipe = { x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, ref: refTarget(e.target) };
+    // Press and hold (half a second, without moving) to look the clue up online.
+    s.timer = setTimeout(() => { s.long = true; s.timer = null; clueSlide.style.transform = ''; openLookup(); }, 500);
     clueBar.setPointerCapture(e.pointerId);
     clueSlide.style.transition = 'none';
   });
+  clueBar.addEventListener('contextmenu', e => e.preventDefault());
   clueBar.addEventListener('pointermove', e => {
-    if (!swipe || e.pointerId !== swipe.id) return;
+    if (!swipe || e.pointerId !== swipe.id || swipe.long) return;
     swipe.dx = e.clientX - swipe.x;
+    if (swipe.timer && Math.hypot(swipe.dx, e.clientY - swipe.y) > 10) { clearTimeout(swipe.timer); swipe.timer = null; }
     if (Math.abs(swipe.dx) > 6) clueSlide.style.transform = `translateX(${swipe.dx * 0.6}px)`;
   });
   const endSwipe = cancelled => e => {
     if (!swipe || e.pointerId !== swipe.id) return;
     const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-    const ref = swipe.ref;
+    const ref = swipe.ref, long = swipe.long;
+    clearTimeout(swipe.timer);
     swipe = null;
     clueSlide.style.transition = 'transform .18s ease-out';
     clueSlide.style.transform = '';
-    if (cancelled) return;
+    if (cancelled || long) return;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) jumpWord(dx < 0 ? 1 : -1);
     else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { if (ref) selectWord(ref); else toggleDir(); }
   };
   clueBar.addEventListener('pointerup', endSwipe(false));
   clueBar.addEventListener('pointercancel', endSwipe(true));
+
+  // Look-up sheet: search the current clue, or some of its words, on DanWord, Power Thesaurus or DuckDuckGo.
+  function openLookup() {
+    const w = wordOf(sel, dir);
+    if (!w) return;
+    const text = P.clueBody(clueText(mainOf(w))).replace(/\(\s*\d[\d\s,.\-]*\)\s*$/, '').trim();
+    if (!text) return;
+    if (navigator.vibrate) navigator.vibrate(10);
+    const words = text.split(/\s+/);
+    const on = words.map(() => true);
+    const input = h('input', { class: 'lookup-q', type: 'search', enterkeyhint: 'search', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Search for' });
+    const slug = q => q.replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '');
+    const SITES = [
+      ['DanWord', 'crossword clues', q => `https://www.danword.com/crossword/${encodeURIComponent(slug(q))}`],
+      ['Power Thesaurus', 'synonyms', q => `https://www.powerthesaurus.org/${encodeURIComponent(slug(q).toLowerCase())}/synonyms`],
+      ['DuckDuckGo', 'web search', q => `https://duckduckgo.com/?q=${encodeURIComponent(q)}`],
+    ];
+    const links = SITES.map(([name, what]) => h('a', { class: 'lookup-site', target: '_blank', rel: 'noopener' }, h('b', {}, name), h('span', {}, what)));
+    const setLinks = () => {
+      const q = input.value.trim();
+      links.forEach((a, k) => { if (q) a.href = SITES[k][2](q); else a.removeAttribute('href'); a.classList.toggle('off', !q); });
+    };
+    const chips = h('div', { class: 'lookup-words' });
+    const renderChips = () => {
+      chips.replaceChildren(...words.map((wd, k) => h('button', {
+        class: 'lookup-word' + (on[k] ? ' on' : ''), 'aria-pressed': on[k] ? 'true' : 'false',
+        onclick: () => {
+          // From the whole clue, a tap picks just that word; after that, taps add or remove words.
+          if (on.every(Boolean)) on.forEach((_, j) => { on[j] = j === k; });
+          else on[k] = !on[k];
+          if (!on.some(Boolean)) on.fill(true);
+          sync();
+        },
+      }, wd)));
+    };
+    const sync = () => {
+      input.value = words.filter((_, k) => on[k]).join(' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      renderChips(); setLinks();
+    };
+    input.addEventListener('input', setLinks);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && input.value.trim()) { e.preventDefault(); links[2].click(); } });
+    sheet('Look up', h('div', { class: 'lookup pad' },
+      h('p', { class: 'lookup-hint' }, 'Tap words to search just those, or edit the text.'),
+      chips,
+      h('div', { class: 'lookup-row' }, input, h('button', { class: 'lookup-all', onclick: () => { on.fill(true); sync(); } }, 'Whole clue')),
+      h('div', { class: 'lookup-sites' }, links)));
+    sync();
+  }
 
   // clue list
   const listItems = new Map();

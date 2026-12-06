@@ -28,7 +28,9 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   blurs the top strip of the screen, and the header still sits inside it. Tried removing `viewport-fit=cover`
   (20 Nov): that moved the keyboard down the screen, so it was undone. Needs another approach.
 - [ ] **External references menu** – a second menu next to ⋯ with look-ups, e.g. search a word on Power
-  Thesaurus or Wikipedia, search the clue online. *(Needs working out first.)*
+  Thesaurus or Wikipedia, search the clue online. *(Partly covered by the clue look-up below; anything more?)*
+- [x] **Look up the clue** – press and hold the clue bar to search the clue, or words picked from it, on
+  DanWord, Power Thesaurus or DuckDuckGo.
 - [x] **Edit the clue from the photo screen** – when viewing the photo, be able to edit the current clue right
   there, without going back to the menu.
 - [x] **Stay on the last square** – after typing the final letter of an answer, keep the cursor on that square
