@@ -391,6 +391,7 @@ const CROSS_WORDS = [
   ['ANGRY', 'adj.', '', 'feeling strong annoyance; very cross'],
   ['IRATE', 'adj.', '', 'extremely cross; furious'],
   ['VEXED', 'adj.', '', 'cross, frustrated or worried'],
+  ['SOUR', 'adj.', '', 'bad-tempered and resentful; cross'],
   ['IRKED', 'adj.', '', 'irritated; made cross'],
   ['TESTY', 'adj.', '', 'impatient and easily made cross'],
   ['TETCHY', 'adj.', '', 'irritable and quick to get cross'],
