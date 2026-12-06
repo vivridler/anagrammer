@@ -1,4 +1,4 @@
-# Squares (crossword solver) – to-do
+# Sour Scripts (crossword solver) – to-do
 
 Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 
@@ -53,6 +53,8 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   and number guessed from the page heading, source carried over from the last puzzle, date = import day).
   Sorted by publishing date by default, or by source or setter. Grid previews removed; shows % filled,
   time spent and the first clue. New puzzles via a + button at the bottom right.
+- [x] **Rename the app to Sour Scripts** (was Squares). Internal names (storage keys, backup format) keep
+  `squares` so saved puzzles and old backups carry on working.
 - [x] **Rename the app to Squares** with a placeholder icon: white squircle, black outline, "42" top right.
 - [x] **Back up & restore** – ⋯ on the puzzles screen saves all puzzles to a file and restores them. On iPhone,
   Safari and the home-screen app keep separate storage (and deleting the home-screen icon deletes its puzzles),

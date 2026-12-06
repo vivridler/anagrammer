@@ -2,7 +2,7 @@
 // home-screen app keep separate storage: back up in one, restore in the other.
 import * as DB from './store.js';
 
-const FORMAT = 'squares-backup';
+const FORMAT = 'squares-backup';   // kept from the app's old name so older backups still restore
 const BLOB_FIELDS = ['image', 'clueImage'];
 
 const blobToDataUrl = blob => new Promise((resolve, reject) => {
@@ -25,15 +25,15 @@ export async function makeBackup() {
   const d = new Date();
   const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const json = JSON.stringify({ format: FORMAT, version: 1, exported: d.toISOString(), puzzles: out });
-  return { file: new File([json], `squares-backup-${stamp}.json`, { type: 'application/json' }), count: out.length };
+  return { file: new File([json], `sour-scripts-backup-${stamp}.json`, { type: 'application/json' }), count: out.length };
 }
 
 // Adds the puzzles from a backup file. Never deletes anything: a puzzle that's already here is only
 // replaced if the backup's copy is more recent. Returns { added, updated, skipped }.
 export async function restoreBackup(file) {
   let data;
-  try { data = JSON.parse(await file.text()); } catch { throw new Error("That file isn't a Squares backup."); }
-  if (!data || data.format !== FORMAT || !Array.isArray(data.puzzles)) throw new Error("That file isn't a Squares backup.");
+  try { data = JSON.parse(await file.text()); } catch { throw new Error("That file isn't a Sour Scripts backup."); }
+  if (!data || data.format !== FORMAT || !Array.isArray(data.puzzles)) throw new Error("That file isn't a Sour Scripts backup.");
   const res = { added: 0, updated: 0, skipped: 0 };
   for (const p of data.puzzles) {
     if (!p || !p.id) { res.skipped++; continue; }
