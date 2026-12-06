@@ -23,7 +23,8 @@ normal app and works offline (except clue scanning the first time, which downloa
    layout is analysed first, so multi-column clue lists are read column by column, Across/Down headings are
    followed, and the grid is used to repair misread clue numbers and fill in missing (lengths).
 3. **Solve** – tap a square (tap again to switch Across/Down), type with the built-in keyboard, tap the clue bar
-   to switch direction, swipe it left/right for the next/previous clue, ☰ for the clue list. The keyboard's
+   to switch direction, swipe it left/right for the next/previous clue, press and hold it to look the clue (or some of its words)
+   up on DanWord, Power Thesaurus or DuckDuckGo, ☰ for the clue list. The keyboard's
    bottom-left key switches pens: black, pencil (grey, for guesses) and red. A timer runs under the title.
 4. **Fix mistakes if you spot one** – ⋯ → *Edit this clue* edits that clue with the photo beside it;
    ⋯ → *Edit clues* shows all clues under the zoomable photo; ⋯ → *Fix grid* lets you move the grid corners and
