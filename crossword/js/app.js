@@ -473,7 +473,7 @@ function statusLine(p) {
 }
 
 // First answer in — last answer in, for the puzzle list: "YOU HAVE MY WORD — ORIENT EXPRESS" once finished,
-// "AMERICANA —" (first answer so far) while in progress, or '' if nothing has been recorded.
+// "AMERICANA…" (first answer so far) while in progress, or '' if nothing has been recorded.
 function firstLastLine(p) {
   const fl = p.finishSummary;
   if (p.completedTime != null && fl && fl.first) {
@@ -486,8 +486,8 @@ function firstLastLine(p) {
   const [key, v] = entries[0];
   const [d, n] = key.split(':');
   const clue = (p.clues && p.clues[d] && p.clues[d][n]) || '';
-  // In progress: the first answer so far, with the dash waiting for the last one ("AMERICANA —").
-  return `${P.formatAnswer(v.letters, P.parseEnumeration(P.clueBody(clue)))} —`;
+  // In progress: the first answer so far, trailing off until the last one is in ("AMERICANA…").
+  return `${P.formatAnswer(v.letters, P.parseEnumeration(P.clueBody(clue)))}…`;
 }
 
 // The 1-across quotation, keeping its last word with the (lengths) so they wrap together.

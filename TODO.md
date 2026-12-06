@@ -85,7 +85,7 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   answers entered (clue, answer laid out by its lengths, and the time each went in). Only answers in normal
   (non-pencil) letters count; changing a completed answer re-times it. Recorded from 21 Nov onwards.
 - [x] **First/last in on the puzzle list** – in place of 1-across: "YOU HAVE MY WORD — ORIENT EXPRESS" (first answer in —
-  last answer in) once finished, the first answer so far while in progress; 1-across only when nothing's recorded.
+  last answer in) once finished, the first answer so far while in progress ("AMERICANA…"); 1-across only when nothing's recorded.
 - [x] **Puzzle list layout** – date moved beside the status (so setters' full names show), 1-across keeps its last word
   with the (lengths) when wrapping, a little more space above the status line.
 - [x] **Header text colour in dark mode** – white outlines and letters on the squares, and a white outline around the
