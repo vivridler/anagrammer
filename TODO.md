@@ -27,6 +27,10 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [ ] **Header still slightly blurred on iPhone** (home-screen app, see screenshot from 19 Nov): the iPhone
   blurs the top strip of the screen, and the header still sits inside it. Tried removing `viewport-fit=cover`
   (20 Nov): that moved the keyboard down the screen, so it was undone. Needs another approach.
+- [ ] **Add from web address** – a + menu item to import a crossword PDF/image from a link. *(On hold: most
+  newspaper sites block other sites' apps from downloading their files (CORS), so it needs a relay – a public
+  CORS proxy or our own free Cloudflare Worker – and can't get past paywalls/logins. Meanwhile: Safari → Share →
+  Save to Files, then + → Photo, image or PDF.)*
 - [ ] **External references menu** – a second menu next to ⋯ with look-ups, e.g. search a word on Power
   Thesaurus or Wikipedia, search the clue online. *(Partly covered by the clue look-up below; anything more?)*
 - [x] **Look up the clue** – press and hold the clue bar to search the clue, or words picked from it, on
