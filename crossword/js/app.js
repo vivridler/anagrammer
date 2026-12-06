@@ -1331,7 +1331,9 @@ async function solveView(p) {
     let query = '';
     const slug = q => q.replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '');
     const SITES = [
-      ['DanWord', 'crossword clues', q => `https://www.danword.com/crossword/${encodeURIComponent(slug(q))}`],
+      // DanWord's clue pages carry a code we can't work out (…/Mixed_the_large_spirit_2f9c), so let DuckDuckGo
+      // jump straight to its best DanWord match ("\\" is DuckDuckGo's go-to-first-result).
+      ['DanWord', 'crossword clues', q => `https://duckduckgo.com/?q=${encodeURIComponent(`\\ site:danword.com ${q}`)}`],
       ['Power Thesaurus', 'synonyms', q => `https://www.powerthesaurus.org/${encodeURIComponent(slug(q).toLowerCase())}/synonyms`],
       ['DuckDuckGo', 'web search', q => `https://duckduckgo.com/?q=${encodeURIComponent(q)}`],
     ];
@@ -1360,7 +1362,6 @@ async function solveView(p) {
     sheet('Look up', h('div', { class: 'lookup pad' },
       h('p', { class: 'lookup-hint' }, 'Tap words to search just those.'),
       chips,
-      h('button', { class: 'lookup-all', onclick: () => { on.fill(true); sync(); } }, 'Whole clue'),
       h('div', { class: 'lookup-sites' }, links)));
     sync();
   }
