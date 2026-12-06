@@ -1328,7 +1328,7 @@ async function solveView(p) {
     if (navigator.vibrate) navigator.vibrate(10);
     const words = text.split(/\s+/);
     const on = words.map(() => true);
-    const input = h('input', { class: 'lookup-q', type: 'search', enterkeyhint: 'search', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Search for' });
+    let query = '';
     const slug = q => q.replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '');
     const SITES = [
       ['DanWord', 'crossword clues', q => `https://www.danword.com/crossword/${encodeURIComponent(slug(q))}`],
@@ -1337,7 +1337,7 @@ async function solveView(p) {
     ];
     const links = SITES.map(([name, what]) => h('a', { class: 'lookup-site', target: '_blank', rel: 'noopener' }, h('b', {}, name), h('span', {}, what)));
     const setLinks = () => {
-      const q = input.value.trim();
+      const q = query;
       links.forEach((a, k) => { if (q) a.href = SITES[k][2](q); else a.removeAttribute('href'); a.classList.toggle('off', !q); });
     };
     const chips = h('div', { class: 'lookup-words' });
@@ -1354,15 +1354,13 @@ async function solveView(p) {
       }, wd)));
     };
     const sync = () => {
-      input.value = words.filter((_, k) => on[k]).join(' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      query = words.filter((_, k) => on[k]).join(' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
       renderChips(); setLinks();
     };
-    input.addEventListener('input', setLinks);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter' && input.value.trim()) { e.preventDefault(); links[2].click(); } });
     sheet('Look up', h('div', { class: 'lookup pad' },
-      h('p', { class: 'lookup-hint' }, 'Tap words to search just those, or edit the text.'),
+      h('p', { class: 'lookup-hint' }, 'Tap words to search just those.'),
       chips,
-      h('div', { class: 'lookup-row' }, input, h('button', { class: 'lookup-all', onclick: () => { on.fill(true); sync(); } }, 'Whole clue')),
+      h('button', { class: 'lookup-all', onclick: () => { on.fill(true); sync(); } }, 'Whole clue'),
       h('div', { class: 'lookup-sites' }, links)));
     sync();
   }
