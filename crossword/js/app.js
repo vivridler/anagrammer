@@ -496,12 +496,14 @@ function clueQuote(text) {
   return [m[1], h('span', { class: 'nowrap' }, m[2])];
 }
 
+// On iPhone, any picker that takes images shows a Photo Library / Take Photo / Choose File menu first,
+// so Add from Files takes PDFs only and goes straight to Files (images in Files: Choose an image → Choose File).
 function addMenu() {
   const s = sheet('New crossword', h('div', { class: 'menu' },
-    h('button', { class: 'primary', onclick: async () => { s.close(); createFromImage(await filePicker({ capture: true })); } }, '📷  Take a photo'),
-    h('button', { onclick: async () => { s.close(); createFromImage(await filePicker()); } }, '🖼  Choose an image'),
-    h('button', { onclick: async () => { s.close(); addFromFile(await filePicker({ accept: 'application/pdf,.pdf,image/*' })); } }, '📄  Add from Files'),
-    h('button', { onclick: () => { s.close(); createBlank(); } }, '▦  Blank grid'),
+    h('button', { class: 'primary', onclick: async () => { s.close(); createFromImage(await filePicker({ capture: true })); } }, 'Take a photo'),
+    h('button', { onclick: async () => { s.close(); createFromImage(await filePicker()); } }, 'Choose an image'),
+    h('button', { onclick: async () => { s.close(); addFromFile(await filePicker({ accept: 'application/pdf,.pdf' })); } }, 'Add from Files'),
+    h('button', { onclick: () => { s.close(); createBlank(); } }, 'Blank grid'),
     h('button', { class: 'menu-minor', onclick: () => { s.close(); backupMenu(); } }, 'Back up & restore…')));
 }
 
