@@ -517,7 +517,6 @@ body { background: var(--surface); }
 .lookup-words { display: flex; flex-wrap: wrap; gap: 6px; }
 .lookup-word { min-height: 34px; padding: 4px 10px; font-size: 15px; border-radius: 8px; background: transparent; color: var(--muted); border: 1px solid var(--line); }
 .lookup-word.on { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.lookup-all { align-self: flex-start; font-size: 14px; }
 .lookup-sites { display: flex; flex-direction: column; gap: 8px; }
 .lookup-site { display: flex; align-items: baseline; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; }
 .lookup-site span { color: var(--muted); font-size: 13px; }
