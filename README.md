@@ -1,8 +1,8 @@
 # Anagrammer
 
-## Squares – crossword solver (`crossword/`)
+## Sour Scripts – crossword solver (`crossword/`)
 
-Squares is a phone app (installable web app) that turns a photo of a crossword into a puzzle you can solve on
+Sour Scripts is a phone app (installable web app) that turns a photo of a crossword into a puzzle you can solve on
 screen.
 
 **Use it:** once deployed to GitHub Pages, open `https://<user>.github.io/anagrammer/crossword/` on your phone,
