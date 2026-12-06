@@ -59,6 +59,8 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [ ] **Status-bar strip (top) and home-bar strip (bottom) colours on iPhone** – the top strip is the app area, now
   header-coloured at the top and page-coloured at the bottom (fixes the bottom strip); the theme colour, which
   the iPhone also uses for the top strip, now follows light/dark switches (21 Nov). To check on the phone.
+- [x] **One add button** – + → *Photo, image or PDF* replaces Take a photo / Choose an image / Add from Files;
+  on iPhone it shows the Photo Library / Take Photo / Choose File menu. No emoji in the menu.
 - [x] **Add from Files** – + → *Add from Files* takes a crossword PDF (e.g. a newspaper's print version: grid from
   the drawing, clues as exact text, filed by direction using the grid) or an image.
 - [x] ~~Guardian list and Check answers~~ – built, then removed (21 Nov): the Guardian's API doesn't include the

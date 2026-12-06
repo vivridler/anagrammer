@@ -15,9 +15,9 @@ normal app and works offline (except clue scanning the first time, which downloa
    source or setter; newest first by default; filter to complete or incomplete,
    and press and hold Source or Setter to show just one of them), the first and last
    answers in (or the first clue until you start), how much is filled in and the time spent. Tap + to add one.
-1. **PDF** – + → *Add from Files* and pick a crossword PDF (e.g. a newspaper's print version). PDFs are
+1. **PDF** – + → *Photo, image or PDF* → Choose File and pick a crossword PDF (e.g. a newspaper's print version). PDFs are
    read exactly: the grid from the drawing, the clues as text.
-1. **Photo** – take a picture or pick a screenshot of a crossword page. That's it: the app finds the grid,
+1. **Photo** – + → *Photo, image or PDF*, then take a picture or pick a screenshot of a crossword page. That's it: the app finds the grid,
    straightens it, works out its size and black squares, and opens the puzzle ready to solve.
 2. **Clues load automatically** in the background (on-device text recognition with Tesseract.js). The page
    layout is analysed first, so multi-column clue lists are read column by column, Across/Down headings are
