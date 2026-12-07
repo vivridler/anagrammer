@@ -110,7 +110,8 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   through Pencil without writing still reaches Red. Letters already on the grid don't matter.
   Puzzles always open with the black pen.
 - [x] **Cursor skips filled squares** when typing: next empty square in the answer, else an earlier gap, else the next
-  square (so a full answer can still be corrected).
+  square (so a full answer can still be corrected). The black and red pens treat pencilled squares as gaps
+  and write over them; the pencil skips any filled square.
 
 ## Notes on how these work
 
