@@ -1596,8 +1596,10 @@ async function solveView(p) {
       // The whole answer in order, across all its parts: [[word, cell], ...]
       const seq = groupWords(w).flatMap(x => x.cells.map(i => [x, i]));
       const at = seq.findIndex(([x, i]) => x === w && i === sel);
-      // Next empty square after this one (skipping filled ones), else an earlier gap, else just the next square.
-      const target = seq.slice(at + 1).find(([, i]) => !p.fill[i]) || seq.slice(0, at).find(([, i]) => !p.fill[i]) || seq[at + 1];
+      // Next square to write in after this one (skipping filled ones), else an earlier gap, else just the next
+      // square. With a pen (black or red), pencilled letters count as gaps: the pen writes over them.
+      const open = i => !p.fill[i] || (p.penMode !== 'pencil' && p.pencil[i]);
+      const target = seq.slice(at + 1).find(([, i]) => open(i)) || seq.slice(0, at).find(([, i]) => open(i)) || seq[at + 1];
       if (target) { dir = target[0].dir; sel = target[1]; }
       // On the answer's last square with nothing left to fill: stay put (swipe the clue bar to move on).
     }
