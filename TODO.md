@@ -44,7 +44,8 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   ("That's CASSAVA") or after it in square brackets ("That's 24-down [CASSAVA]"). Done as the bracket
   version, so the original wording stays visible.
 - [x] **Bare-number references** – "Test, Ellen – barely 28 accepts" refers to 28 without saying across/down;
-  a lone number counts as a reference when only one entry has that number.
+  a lone number counts as a reference when only one entry has that number. A reference to one part of a multi-part answer
+  (28 of 28/29) shows only that part's letters.
 - [x] **Tap a reference to jump to it** – in clues that mention another entry (e.g. "That's 24-down"), tapping
   the reference moves to that clue.
 - [x] **Show which clues depend on this one** – e.g. 24-down shows "Mentioned in 10A, 12A" (tappable), so you
