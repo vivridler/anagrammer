@@ -305,12 +305,21 @@ export function findRefs(text, num) {
   const out = [];
   const re = /\b(\d{1,3})\s*-?\s*(across|down)\b/gi;
   let m;
-  while ((m = re.exec(String(text || '')))) {
+  const t = String(text || '');
+  while ((m = re.exec(t))) {
     const d = m[2].toLowerCase();
     const word = num[d].find(w => w.num === +m[1]);
     if (word) out.push({ start: m.index, end: m.index + m[0].length, word });
   }
-  return out;
+  // A bare number ("barely 28 accepts") is a reference too, when only one entry has that number. Skip the
+  // enumeration and anything that looks like part of a bigger number, fraction or list ("1,000", "1/2", "3rd").
+  const enumAt = (t.match(/\(\s*\d[\d\s,.\-]*\)\s*$/) || { index: t.length }).index;
+  const bare = /(?<![\d,./£$€-])\b(\d{1,3})\b(?![\d,./%]|\s*-?\s*(?:across|down)\b|st\b|nd\b|rd\b|th\b)/gi;
+  while ((m = bare.exec(t)) && m.index < enumAt) {
+    const hits = ['across', 'down'].map(d => num[d].find(w => w.num === +m[1])).filter(Boolean);
+    if (hits.length === 1) out.push({ start: m.index, end: m.index + m[1].length, word: hits[0] });
+  }
+  return out.sort((x, y) => x.start - y.start);
 }
 
 // Lay out answer letters to match a clue's (lengths): "ARCUP" + (3,2) -> "ARC UP", (5-4,6) keeps the hyphen.
