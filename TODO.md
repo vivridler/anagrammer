@@ -34,7 +34,7 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [ ] **External references menu** – a second menu next to ⋯ with look-ups, e.g. search a word on Power
   Thesaurus or Wikipedia, search the clue online. *(Partly covered by the clue look-up below; anything more?)*
 - [x] **Look up the clue** – press and hold the clue bar to search the clue, or words picked from it, on
-  DanWord, Power Thesaurus or DuckDuckGo.
+  DanWord, Power Thesaurus or DuckDuckGo. Also links to Wikipedia's list of crossword abbreviations.
 - [x] **Edit the clue from the photo screen** – when viewing the photo, be able to edit the current clue right
   there, without going back to the menu.
 - [x] **Stay on the last square** – after typing the final letter of an answer, keep the cursor on that square
