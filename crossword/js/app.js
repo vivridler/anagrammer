@@ -1374,7 +1374,10 @@ async function solveView(p) {
     sheet('Look up', h('div', { class: 'lookup pad' },
       h('p', { class: 'lookup-hint' }, 'Tap words to search just those.'),
       chips,
-      h('div', { class: 'lookup-sites' }, links)));
+      h('div', { class: 'lookup-sites' }, links,
+        // A fixed page, not a search: Wikipedia's list of crossword abbreviations.
+        h('a', { class: 'lookup-site', href: 'https://en.wikipedia.org/wiki/Crossword_abbreviations', target: '_blank', rel: 'noopener' },
+          h('b', {}, 'Crossword abbreviations'), h('span', {}, 'Wikipedia')))));
     sync();
   }
 
