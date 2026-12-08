@@ -1207,11 +1207,23 @@ async function solveView(p) {
   // References between clues ("That's 24-down"): who mentions whom.
   let mentionedIn = new Map(); // main word -> [main words whose clue mentions it]
   let anyRefs = false;
+  // The answer of just the referenced entry: "28" in a 28/29 answer gives only 28's letters.
   const answerOf = w => {
-    const letters = groupWords(w).flatMap(x => x.cells).map(i => p.fill[i]);
-    if (!letters.every(Boolean)) return '';
-    // Follow the referenced clue's letter pattern, e.g. (3,2) -> "ARC UP".
-    return P.formatAnswer(letters.join(''), P.parseEnumeration(clueText(mainOf(w))));
+    const parts = groupWords(w);
+    const letters = parts.flatMap(x => x.cells).map(i => p.fill[i]);
+    const from = parts.slice(0, parts.indexOf(w)).reduce((a, x) => a + x.cells.length, 0);
+    const to = from + w.cells.length;
+    if (!letters.slice(from, to).every(Boolean)) return '';
+    // Follow the clue's letter pattern, e.g. (3,2) -> "ARC UP" (for a part, the pattern of its share).
+    const full = P.formatAnswer(letters.map(l => l || '?').join(''), P.parseEnumeration(clueText(mainOf(w))));
+    let n = 0, start = -1, end = full.length;
+    for (let k = 0; k < full.length; k++) {
+      if (!/[A-Z?]/i.test(full[k])) continue;
+      if (n === from) start = k;
+      if (n === to) { end = k; break; }
+      n++;
+    }
+    return full.slice(start, end).replace(/[\s-]+$/, '');
   };
   const refSpan = w => h('span', { class: 'ref', 'data-dir': w.dir, 'data-num': w.num }, shortName(w));
   const refTarget = el => {
