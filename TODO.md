@@ -47,6 +47,11 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   connection in the background (saves then fail silently) or freezing the app mid-save. Now every change is
   also kept straight away in a small safety copy (localStorage) that wins on load if it's newer, failed saves
   retry, and the storage reconnects after an error.
+- [x] **Photos going missing soon after import** – likely the iPhone failing to read back photos stored as Blobs in
+  IndexedDB. Photos are now kept as raw bytes in their own store (older puzzles move over on their next save).
+- [x] **Check the details after importing** – the Details sheet (source, setter, number, date) opens straight after
+  an import, pre-filled with what was read; guesses from the photo's text fill any blanks when they arrive.
+- [x] **+ opens the picker straight away** – Blank grid and Back up & restore are links at the foot of the list.
 - [x] **Pen goes back to black when the clue changes.**
 - [x] **Finished means all in black ink** – pencilled or red squares keep the puzzle open.
 - [x] **Bare-number references** – "Test, Ellen – barely 28 accepts" refers to 28 without saying across/down;
