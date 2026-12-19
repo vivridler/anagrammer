@@ -43,6 +43,12 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   That's 24-down"), show that entry's answer once it's filled in, in capitals: either replacing the reference
   ("That's CASSAVA") or after it in square brackets ("That's 24-down [CASSAVA]"). Done as the bracket
   version, so the original wording stays visible.
+- [x] **Progress going missing** (Mungo MacCallum #40, twice) – likely the iPhone dropping the app's storage
+  connection in the background (saves then fail silently) or freezing the app mid-save. Now every change is
+  also kept straight away in a small safety copy (localStorage) that wins on load if it's newer, failed saves
+  retry, and the storage reconnects after an error.
+- [x] **Pen goes back to black when the clue changes.**
+- [x] **Finished means all in black ink** – pencilled or red squares keep the puzzle open.
 - [x] **Bare-number references** – "Test, Ellen – barely 28 accepts" refers to 28 without saying across/down;
   a lone number counts as a reference when only one entry has that number. A reference to one part of a multi-part answer
   (28 of 28/29) shows only that part's letters.
