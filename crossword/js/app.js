@@ -148,9 +148,34 @@ async function loadPuzzle(id) {
   if (!cache.has(id)) {
     const p = await DB.getPuzzle(id);
     if (!p) return null;
-    cache.set(id, p);
+    cache.set(id, withProgress(p));
   }
   return cache.get(id);
+}
+
+// Safety copy of each puzzle's progress in localStorage, written straight away on every change. The main store
+// (IndexedDB) saves a moment later and can fail on iPhone (the app is frozen mid-save, or the storage connection
+// drops while it sits in the background); if the copy is newer than what was saved, it wins when the puzzle loads.
+const PROGRESS_FIELDS = ['fill', 'pencil', 'red', 'timeMs', 'completedTime', 'answerLog', 'finishSummary', 'edited', 'cursor'];
+const progressKey = id => `squares.progress.${id}`;
+function keepProgress(p) {
+  if (!p || !p.id || !p.fill) return;
+  const copy = { t: Date.now() };
+  for (const k of PROGRESS_FIELDS) if (p[k] !== undefined) copy[k] = p[k];
+  store.set(progressKey(p.id), JSON.stringify(copy));
+}
+function withProgress(p) {
+  let copy = null;
+  try { copy = JSON.parse(store.get(progressKey(p.id), 'null')); } catch { /* ignore a damaged copy */ }
+  if (copy && copy.t > (p.updated || 0) && Array.isArray(copy.fill) && copy.fill.length === (p.fill || []).length) {
+    for (const k of PROGRESS_FIELDS) if (k in copy) p[k] = copy[k];
+    p.updated = copy.t;
+    saveSoon(p);   // put it back in the main store
+  }
+  return p;
+}
+function forgetProgress(p) {
+  try { const copy = JSON.parse(store.get(progressKey(p.id), 'null')); if (copy && copy.t <= (p.updated || 0)) localStorage.removeItem(progressKey(p.id)); } catch { /* ignore */ }
 }
 
 let saveTimer = null;
@@ -159,9 +184,14 @@ function flushSave() {
   clearTimeout(saveTimer);
   const list = [...pendingSaves];
   pendingSaves.clear();
-  return Promise.all(list.map(p => DB.savePuzzle(p)));
+  return Promise.all(list.map(p => DB.savePuzzle(p).then(() => forgetProgress(p), err => {
+    // Keep it queued and try again shortly; the safety copy still holds the progress meanwhile.
+    console.error('Save failed', err);
+    if (cache.get(p.id) === p) { pendingSaves.add(p); clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, 2000); }
+  })));
 }
 function saveSoon(p) {
+  keepProgress(p);
   pendingSaves.add(p);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(flushSave, 300);
@@ -603,7 +633,7 @@ function backupMenu() {
 
 async function homeView() {
   const headerWord = crossWord(); // { word, pos, label, def }
-  const all = (await DB.listPuzzles()).map(p => cache.get(p.id) || p);
+  const all = (await DB.listPuzzles()).map(p => cache.get(p.id) || withProgress(p));
   for (const p of all) {
     if (p.edited == null) { p.edited = p.updated || p.created || Date.now(); DB.putPuzzleRaw(p); }
   }
@@ -1202,7 +1232,8 @@ async function solveView(p) {
   const shortName = w => `${w.num}${w.dir === 'across' ? 'A' : 'D'}`;
   // Order for ‹ › : skip the "See 24-across" parts, they belong to their main clue.
   let navWords = allWords;
-  const isComplete = () => p.fill.every((v, i) => p.blocks[i] || v);
+  // Finished only when every square is filled in black ink (no pencil, no red).
+  const isComplete = () => p.fill.every((v, i) => p.blocks[i] || (v && !p.pencil[i] && !p.red[i]));
 
   // References between clues ("That's 24-down"): who mentions whom.
   let mentionedIn = new Map(); // main word -> [main words whose clue mentions it]
@@ -1438,9 +1469,13 @@ async function solveView(p) {
       onpointerdown: e => { e.preventDefault(); k === '⌫' ? backspace() : type(k); },
     }, k)))));
 
+  let focusWord;   // the clue in focus, to put the black pen back when it changes
   function update() {
     const w = wordOf(sel, dir);
     const parts = w ? groupWords(w) : [];
+    const focus = w ? mainOf(w) : null;
+    if (focusWord !== undefined && focus !== focusWord && p.penMode !== 'ink') setPen('ink');
+    focusWord = focus;
     const inWord = new Set(parts.flatMap(x => x.cells));
     for (let i = 0; i < N; i++) {
       if (p.blocks[i]) continue;
@@ -1773,6 +1808,7 @@ async function solveView(p) {
         if (!confirm('Delete this puzzle?')) return;
         pendingSaves.delete(p);
         cache.delete(p.id);
+        try { localStorage.removeItem(progressKey(p.id)); } catch { /* ignore */ }
         await DB.deletePuzzle(p.id);
         go('#/');
       } }, '🗑  Delete puzzle')));
