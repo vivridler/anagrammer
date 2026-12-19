@@ -15,7 +15,7 @@ const dataUrlToBlob = async url => (await fetch(url)).blob();
 
 // Returns a File containing every puzzle (photos included).
 export async function makeBackup() {
-  const puzzles = await DB.listPuzzles();
+  const puzzles = await DB.listPuzzles({ withImages: true });
   const out = [];
   for (const p of puzzles) {
     const copy = { ...p };

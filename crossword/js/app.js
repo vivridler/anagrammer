@@ -156,7 +156,7 @@ async function loadPuzzle(id) {
 // Safety copy of each puzzle's progress in localStorage, written straight away on every change. The main store
 // (IndexedDB) saves a moment later and can fail on iPhone (the app is frozen mid-save, or the storage connection
 // drops while it sits in the background); if the copy is newer than what was saved, it wins when the puzzle loads.
-const PROGRESS_FIELDS = ['fill', 'pencil', 'red', 'timeMs', 'completedTime', 'answerLog', 'finishSummary', 'edited', 'cursor'];
+const PROGRESS_FIELDS = ['fill', 'pencil', 'red', 'timeMs', 'completedTime', 'answerLog', 'finishSummary', 'edited', 'cursor', 'meta', 'checkDetails'];
 const progressKey = id => `squares.progress.${id}`;
 function keepProgress(p) {
   if (!p || !p.id || !p.fill) return;
@@ -380,6 +380,7 @@ async function createFromImage(file) {
       image: blob, imageWidth: img.naturalWidth, clueImage: null, corners, rows: grid.rows, cols: grid.cols, blocks: grid.blocks,
       detectedFor: JSON.stringify(corners),
       cluesText: { across: '', down: '' }, clues: { across: {}, down: {} }, fill: null, stage: 'solve',
+      checkDetails: true,
     };
     URL.revokeObjectURL(url);
     resetFill(p);
@@ -527,12 +528,10 @@ function clueQuote(text) {
   return [m[1], h('span', { class: 'nowrap' }, m[2])];
 }
 
-// One button for photos, images and PDFs: on iPhone it brings up the Photo Library / Take Photo / Choose File menu.
-function addMenu() {
-  const s = sheet('New crossword', h('div', { class: 'menu' },
-    h('button', { class: 'primary', onclick: async () => { s.close(); addFromFile(await filePicker({ accept: 'image/*,application/pdf,.pdf' })); } }, 'Photo, image or PDF'),
-    h('button', { onclick: () => { s.close(); createBlank(); } }, 'Blank grid'),
-    h('button', { class: 'menu-minor', onclick: () => { s.close(); backupMenu(); } }, 'Back up & restore…')));
+// The + button goes straight to the picker for photos, images and PDFs: on iPhone that's the
+// Photo Library / Take Photo / Choose File menu. (Blank grid and backups are links at the foot of the list.)
+async function addCrossword() {
+  addFromFile(await filePicker({ accept: 'image/*,application/pdf,.pdf' }));
 }
 
 // Files: PDFs are read exactly; images go through the photo pipeline.
@@ -577,7 +576,7 @@ async function createFromPdf(file) {
       id: newId(), title: file.name ? file.name.replace(/\.pdf$/i, '') : 'Crossword', created: Date.now(), meta,
       image: blob, imageWidth: canvas.width, clueImage: null, corners, rows: grid.rows, cols: grid.cols, blocks: grid.blocks,
       detectedFor: JSON.stringify(corners), cluesText, clues: P.cluesFromText(cluesText), cluesStatus: 'done',
-      ocrText: text, fill: null, stage: 'solve',
+      ocrText: text, fill: null, stage: 'solve', checkDetails: true,
     };
     resetFill(p);
     cache.set(p.id, p);
@@ -747,8 +746,12 @@ async function homeView() {
       all.length ? listEl : h('div', { class: 'empty' },
         h('div', { class: 'big' }, '▦'),
         h('p', {}, 'Snap a photo of a crossword from a newspaper, magazine or screen, and solve it here.'),
-        h('p', { class: 'hint-add' }, 'Tap + to add your first crossword.'))),
-    h('button', { class: 'fab', 'aria-label': 'Add a crossword', onclick: addMenu }, '+'));
+        h('p', { class: 'hint-add' }, 'Tap + to add your first crossword.')),
+      h('div', { class: 'home-more' },
+        h('button', { onclick: createBlank }, 'Blank grid'),
+        h('span', { 'aria-hidden': 'true' }, '·'),
+        h('button', { onclick: backupMenu }, 'Back up & restore…'))),
+    h('button', { class: 'fab', 'aria-label': 'Add a crossword: photo, image or PDF', onclick: addCrossword }, '+'));
   const bar = app.querySelector('.bar');
   bar.classList.add('home-bar');
   const h1 = bar.querySelector('h1');
@@ -1814,7 +1817,8 @@ async function solveView(p) {
       } }, '🗑  Delete puzzle')));
   }
 
-  async function editDetails() {
+  // confirm: straight after importing, to check what was read (or fill it in).
+  async function editDetails({ confirm = false } = {}) {
     const m = metaOf(p);
     const others = (await DB.listPuzzles()).filter(x => x.id !== p.id && x.meta);
     const options = k => [...new Set(others.map(x => x.meta[k]).filter(Boolean))].sort().map(v => h('option', { value: v }));
@@ -1825,7 +1829,14 @@ async function solveView(p) {
       number: h('input', { type: 'text', value: m.number, inputmode: 'numeric', placeholder: 'e.g. 1335' }),
       date: h('input', { type: 'date', value: m.date }),
     };
-    const s = sheet('Details', h('div', { class: 'details pad' },
+    // Clues read from a photo can bring a setter/number guess while this is open: fill in any blanks.
+    const fillGuesses = e => {
+      if (e.detail.id !== p.id || !e.detail.done) return;
+      for (const k of ['setter', 'number']) if (!inputs[k].value.trim() && p.meta && p.meta[k]) inputs[k].value = p.meta[k];
+    };
+    bus.addEventListener('clues', fillGuesses);
+    const s = sheet(confirm ? 'Check the details' : 'Details', h('div', { class: 'details pad' },
+      confirm ? h('p', { class: 'hint' }, 'Read from the import. Fix anything that’s wrong, then Save.') : null,
       field('Source', inputs.source), h('datalist', { id: 'dl-source' }, options('source')),
       field('Setter', inputs.setter), h('datalist', { id: 'dl-setter' }, options('setter')),
       field('Number', inputs.number),
@@ -1839,7 +1850,8 @@ async function solveView(p) {
           saveSoon(p);
           s.close();
         },
-      }, 'Save'))));
+      }, 'Save'))), { onClose: () => bus.removeEventListener('clues', fillGuesses) });
+    onCleanup(() => bus.removeEventListener('clues', fillGuesses));
   }
 
   const bar = header(displayTitle(p), {
@@ -1861,6 +1873,8 @@ async function solveView(p) {
     h('div', { class: 'solve-main' }, gridWrap, clueList),
     clueBar, keyboard));
   refreshClues();
+  // Just imported: check the details that were read (source, setter, number, date).
+  if (p.checkDetails) { p.checkDetails = false; saveSoon(p); editDetails({ confirm: true }); }
   // Every puzzle opens with the black pen.
   p.pencilWritten = false;
   setPen('ink');

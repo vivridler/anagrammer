@@ -522,3 +522,7 @@ body { background: var(--surface); }
 .lookup-site span { color: var(--muted); font-size: 13px; }
 .lookup-site::after { content: '↗'; margin-left: auto; color: var(--muted); }
 .lookup-site.off { opacity: .4; pointer-events: none; }
+
+/* Foot of the puzzle list: the less common ways in */
+.home-more { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 18px 0 96px; color: var(--muted); }
+.home-more button { background: transparent; border: 0; min-height: 40px; padding: 6px 8px; font-size: 14px; color: var(--muted); }
