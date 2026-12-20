@@ -53,7 +53,7 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   an import, pre-filled with what was read; guesses from the photo's text fill any blanks when they arrive.
 - [x] **+ opens the picker straight away** – Blank grid and Back up & restore are links at the foot of the list.
 - [x] **Pen goes back to black when the clue changes.**
-- [x] **Finished means all in black ink** – pencilled or red squares keep the puzzle open.
+- [x] **Finished means no pencil** – pencilled squares keep the puzzle open (and the timer running); red is fine.
 - [x] **Bare-number references** – "Test, Ellen – barely 28 accepts" refers to 28 without saying across/down;
   a lone number counts as a reference when only one entry has that number. A reference to one part of a multi-part answer
   (28 of 28/29) shows only that part's letters.

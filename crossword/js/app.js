@@ -1235,8 +1235,8 @@ async function solveView(p) {
   const shortName = w => `${w.num}${w.dir === 'across' ? 'A' : 'D'}`;
   // Order for ‹ › : skip the "See 24-across" parts, they belong to their main clue.
   let navWords = allWords;
-  // Finished only when every square is filled in black ink (no pencil, no red).
-  const isComplete = () => p.fill.every((v, i) => p.blocks[i] || (v && !p.pencil[i] && !p.red[i]));
+  // Finished when every square is filled in pen (black or red), none in pencil.
+  const isComplete = () => p.fill.every((v, i) => p.blocks[i] || (v && !p.pencil[i]));
 
   // References between clues ("That's 24-down"): who mentions whom.
   let mentionedIn = new Map(); // main word -> [main words whose clue mentions it]
