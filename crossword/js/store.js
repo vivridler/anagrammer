@@ -141,9 +141,14 @@ function put(p) {
 }
 
 export const savePuzzle = p => { p.updated = Date.now(); return put(p); };
-export const deletePuzzle = id => tx('readwrite', stores => {
-  stores.puzzles.delete(id);
-  for (const k of BLOB_FIELDS) stores.images.delete(imageKey(id, k));
-});
+// Queued behind any save already under way, so that save can't land afterwards and bring the puzzle back.
+export const deletePuzzle = id => {
+  const job = queue.then(() => tx('readwrite', stores => {
+    stores.puzzles.delete(id);
+    for (const k of BLOB_FIELDS) stores.images.delete(imageKey(id, k));
+  }));
+  queue = job.catch(() => {});
+  return job;
+};
 // Store a puzzle exactly as given (used when restoring a backup, keeps its 'updated' time).
 export const putPuzzleRaw = p => put(p);

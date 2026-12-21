@@ -52,6 +52,8 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [x] **Check the details after importing** – the Details sheet (source, setter, number, date) opens straight after
   an import, pre-filled with what was read; guesses from the photo's text fill any blanks when they arrive.
 - [x] **+ opens the picker straight away** – Blank grid and Back up & restore are links at the foot of the list.
+- [x] **Deleted puzzles coming back** – a save from the puzzle's timer (or one already queued) landed after the
+  delete. Deleted puzzles are now never saved again, and the delete waits for any save under way.
 - [x] **Pen goes back to black when the clue changes.**
 - [x] **Finished means no pencil** – pencilled squares keep the puzzle open (and the timer running); red is fine.
 - [x] **Bare-number references** – "Test, Ellen – barely 28 accepts" refers to 28 without saying across/down;
