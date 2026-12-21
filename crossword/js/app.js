@@ -182,7 +182,7 @@ let saveTimer = null;
 const pendingSaves = new Set();
 function flushSave() {
   clearTimeout(saveTimer);
-  const list = [...pendingSaves];
+  const list = [...pendingSaves].filter(p => !deletedIds.has(p.id));
   pendingSaves.clear();
   return Promise.all(list.map(p => DB.savePuzzle(p).then(() => forgetProgress(p), err => {
     // Keep it queued and try again shortly; the safety copy still holds the progress meanwhile.
@@ -190,7 +190,10 @@ function flushSave() {
     if (cache.get(p.id) === p) { pendingSaves.add(p); clearTimeout(saveTimer); saveTimer = setTimeout(flushSave, 2000); }
   })));
 }
+// Puzzles deleted in this session: never save them again (a timer tick or a queued save would bring them back).
+const deletedIds = new Set();
 function saveSoon(p) {
+  if (!p || deletedIds.has(p.id)) return;
   keepProgress(p);
   pendingSaves.add(p);
   clearTimeout(saveTimer);
@@ -1809,6 +1812,8 @@ async function solveView(p) {
       } }, '🧹  Clear answers'),
       h('button', { class: 'danger', onclick: async () => {
         if (!confirm('Delete this puzzle?')) return;
+        deletedIds.add(p.id);
+        stopTimer();
         pendingSaves.delete(p);
         cache.delete(p.id);
         try { localStorage.removeItem(progressKey(p.id)); } catch { /* ignore */ }
