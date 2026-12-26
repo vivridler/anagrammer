@@ -339,6 +339,24 @@ export function formatAnswer(letters, enumeration) {
 
 // Guess the setter ("by DA") and puzzle number ("No. 1335", "#1335", or a lone number)
 // from OCR'd page text. Returns only what it finds, e.g. { setter: 'DA', number: '1335' }.
+// A date written with the month's name ("December 25, 2026", "Fri 25 Dec 2026") as YYYY-MM-DD, or ''.
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+export function dateIn(line) {
+  const l = String(line || '');
+  let m = l.match(new RegExp(`\\b${MONTH_RE}\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(20\\d\\d)\\b`, 'i'));
+  let mon, day, year;
+  if (m) [, mon, day, year] = m;
+  else {
+    m = l.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s*${MONTH_RE},?\\s*(20\\d\\d)\\b`, 'i'));
+    if (!m) return '';
+    [, day, mon, year] = m;
+  }
+  const mm = MONTHS.indexOf(mon.slice(0, 3).toLowerCase()) + 1;
+  if (!mm || +day < 1 || +day > 31) return '';
+  return `${year}-${String(mm).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
 export function guessMeta(text) {
   const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const firstHeader = lines.findIndex(l => HEADER.test(l));
@@ -349,9 +367,12 @@ export function guessMeta(text) {
     if (m) { out.setter = m[1].replace(/\s+\d+$/, '').trim(); break; }
   }
   for (const l of head) {
-    const m = l.match(/(?:\bno\.?|\bnumber|#)\s*(\d{1,3}(?:,\d{3})+|\d{2,6})\b/i) || l.match(/\s(\d{3,6})\s*$/);
+    // A trailing number counts unless the line is a date, or the end of one ("December 25, 2026" or just
+    // "25, 2026" when the date is split over two lines) - that isn't puzzle 2026.
+    const m = l.match(/(?:\bno\.?|\bnumber|#)\s*(\d{1,3}(?:,\d{3})+|\d{2,6})\b/i) || (!dateIn(l) && !/\b\d{1,2}(?:st|nd|rd|th)?,?\s+(?:19|20)\d\d\s*$/i.test(l) && l.match(/\s(\d{3,6})\s*$/));
     if (m) { out.number = m[1].replace(/,/g, ''); break; }
   }
+  for (const l of head) { const d = dateIn(l); if (d) { out.date = d; break; } }
   if (!out.number) {
     // A number on a line of its own anywhere (e.g. "1335" in the corner of the heading).
     const lone = lines.find(l => /^\d{3,6}$/.test(l));

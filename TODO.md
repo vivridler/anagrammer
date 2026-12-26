@@ -52,6 +52,9 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [x] **Check the details after importing** – the Details sheet (source, setter, number, date) opens straight after
   an import, pre-filled with what was read; guesses from the photo's text fill any blanks when they arrive.
 - [x] **+ opens the picker straight away** – Blank grid and Back up & restore are links at the foot of the list.
+- [x] **Scanned PDFs** (e.g. DA, 25 Dec 2026) – a PDF that's just a picture of the page has no text, so it now goes
+  through the photo route (grid from the picture, clues by text recognition). Dates are read from the heading
+  ("Friday, December 25, 2026") or the file name ("DA_25Dec2026"), and a year is no longer taken as the number.
 - [x] **Deleted puzzles coming back** – a save from the puzzle's timer (or one already queued) landed after the
   delete. Deleted puzzles are now never saved again, and the delete waits for any save under way.
 - [x] **Pen goes back to black when the clue changes.**
