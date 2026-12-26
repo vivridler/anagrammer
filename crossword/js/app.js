@@ -243,6 +243,8 @@ function startClueJob(p, { replace = false } = {}) {
       const guess = P.guessMeta(text);
       p.meta = p.meta || {};
       for (const k of ['setter', 'number']) if (!p.meta[k] && guess[k]) p.meta[k] = guess[k];
+      // The date printed on the page, unless one was already set (from the file name or by hand).
+      if (guess.date && (!p.meta.date || p.meta.date === isoDay(p.created))) p.meta.date = guess.date;
       emit({ done: true, report: P.clueReport(num, p.clues) });
     } catch (err) {
       console.error(err);
@@ -379,7 +381,8 @@ async function createFromImage(file) {
     const source = await lastSource();
     const p = {
       id: newId(), title: 'Crossword ' + new Date().toLocaleDateString(), created: Date.now(),
-      meta: { source, setter: '', number: '', date: isoDay(Date.now()) },
+      // A date in the file name (e.g. "DA_25Dec2026.pdf") beats today's; the photo's heading may give one later.
+      meta: { source, setter: '', number: '', date: P.dateIn((file.name || '').replace(/[_.-]/g, ' ')) || isoDay(Date.now()) },
       image: blob, imageWidth: img.naturalWidth, clueImage: null, corners, rows: grid.rows, cols: grid.cols, blocks: grid.blocks,
       detectedFor: JSON.stringify(corners),
       cluesText: { across: '', down: '' }, clues: { across: {}, down: {} }, fill: null, stage: 'solve',
@@ -549,7 +552,13 @@ async function createFromPdf(file) {
   if (!file) return;
   const done = busy('Reading the PDF…');
   try {
-    const { canvas, items } = await readPdf(file);
+    let { canvas, items } = await readPdf(file);
+    // A scanned or photographed page saved as a PDF has no text in it: treat it like a photo instead.
+    if (items.reduce((n, it) => n + it.str.trim().length, 0) < 40) {
+      ({ canvas } = await readPdf(file, 2400));
+      done();
+      return createFromImage(new File([await canvasToBlob(canvas, 0.92)], file.name || 'scan.jpg', { type: 'image/jpeg' }));
+    }
     const blob = await canvasToBlob(canvas, 0.9);
     const { img, url } = await loadImage(blob);
     const corners = findCorners(img, 2400);
@@ -565,7 +574,7 @@ async function createFromPdf(file) {
     const meta = {
       source: guardian ? 'The Guardian' : await lastSource(),
       setter: guess.setter || '', number: guess.number || '',
-      date: fileDay ? `${fileDay[1]}-${fileDay[2]}-${fileDay[3]}` : isoDay(Date.now()),
+      date: fileDay ? `${fileDay[1]}-${fileDay[2]}-${fileDay[3]}` : guess.date || isoDay(Date.now()),
     };
     // Already imported? Open it instead of making a copy.
     const all = await DB.listPuzzles();
@@ -1838,6 +1847,7 @@ async function solveView(p) {
     const fillGuesses = e => {
       if (e.detail.id !== p.id || !e.detail.done) return;
       for (const k of ['setter', 'number']) if (!inputs[k].value.trim() && p.meta && p.meta[k]) inputs[k].value = p.meta[k];
+      if (p.meta && p.meta.date && inputs.date.value === isoDay(p.created)) inputs.date.value = p.meta.date;
     };
     bus.addEventListener('clues', fillGuesses);
     const s = sheet(confirm ? 'Check the details' : 'Details', h('div', { class: 'details pad' },
