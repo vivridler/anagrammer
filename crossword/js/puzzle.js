@@ -339,6 +339,36 @@ export function formatAnswer(letters, enumeration) {
 
 // Guess the setter ("by DA") and puzzle number ("No. 1335", "#1335", or a lone number)
 // from OCR'd page text. Returns only what it finds, e.g. { setter: 'DA', number: '1335' }.
+// ---- Setter's note ----
+
+// A note or instruction from the setter, e.g. "NB – Rather than a definition, 15 clues rely on a code. All other
+// clues are normal." Taken from the page text: a paragraph that starts like a note ("NB", "Note", "Setter's note",
+// "Special instructions"...) anywhere, or failing that a sentence or two before the first ACROSS/DOWN heading.
+// Returns '' if there isn't one.
+const NOTE_START = /^\s*(?:N\.?\s?B\.?|note|setter'?s note|special instructions?|instructions?|please note|ps)\b/i;
+export function noteFrom(text) {
+  const lines = String(text || '').split(/\r?\n/);
+  const paras = [];
+  let cur = [], beforeHeader = true;
+  const end = () => { if (cur.length) paras.push({ text: cur.join(' ').replace(/\s+/g, ' ').trim(), beforeHeader }); cur = []; };
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (HEADER.test(l)) { end(); beforeHeader = false; continue; }
+    if (!l || /^\d{1,3}[.\s]/.test(l)) { end(); continue; }   // blank line or a clue
+    cur.push(l);
+  }
+  end();
+  const tidy = t => t.replace(/\s+-\s+/g, ' – ').replace(/\s+([,.;:!?])/g, '$1').trim();
+  // Among the clues, only a clearly marked note ("NB …", "Note: …"), never a clue's wrapped line ("note about…").
+  const MARKED_LATE = /^\s*(?:N\.?\s?B\.?\b|(?:note|setter'?s note|special instructions?|instructions?|please note|ps)\s*[:–—-])/i;
+  const marked = paras.find(p => (p.beforeHeader ? NOTE_START : MARKED_LATE).test(p.text)
+    && p.text.split(' ').length >= 4 && !/\(\s*\d[\d\s,.\-]*\)\s*$/.test(p.text));
+  if (marked) return tidy(marked.text);
+  const sentence = paras.find(p => p.beforeHeader && p.text.split(' ').length >= 6 && /[.!)]$/.test(p.text)
+    && !/\bby\s+[A-Z]/.test(p.text) && !dateIn(p.text));
+  return sentence ? tidy(sentence.text) : '';
+}
+
 // A date written with the month's name ("December 25, 2026", "Fri 25 Dec 2026") as YYYY-MM-DD, or ''.
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MONTH_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';

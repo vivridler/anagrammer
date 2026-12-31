@@ -401,7 +401,7 @@ body.solving .kbd { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
 /* ---- details form ---- */
 .details { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); }
-.field input {
+.field input, .field textarea {
   font: 17px system-ui, sans-serif; padding: 10px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--surface); color: var(--text);
 }
@@ -526,3 +526,10 @@ body { background: var(--surface); }
 /* Foot of the puzzle list: the less common ways in */
 .home-more { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 18px 0 96px; color: var(--muted); }
 .home-more button { background: transparent; border: 0; min-height: 40px; padding: 6px 8px; font-size: 14px; color: var(--muted); }
+
+/* Setter's note */
+.setter-note { margin: 8px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.setter-note .note-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 4px; }
+.setter-note p { margin: 0; font-size: 15px; line-height: 1.4; }
+.note-text { font-size: 17px; line-height: 1.45; margin: 4px 0 16px; }
+.field textarea { resize: vertical; line-height: 1.35; }

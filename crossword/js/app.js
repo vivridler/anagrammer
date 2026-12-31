@@ -156,7 +156,7 @@ async function loadPuzzle(id) {
 // Safety copy of each puzzle's progress in localStorage, written straight away on every change. The main store
 // (IndexedDB) saves a moment later and can fail on iPhone (the app is frozen mid-save, or the storage connection
 // drops while it sits in the background); if the copy is newer than what was saved, it wins when the puzzle loads.
-const PROGRESS_FIELDS = ['fill', 'pencil', 'red', 'timeMs', 'completedTime', 'answerLog', 'finishSummary', 'edited', 'cursor', 'meta', 'checkDetails'];
+const PROGRESS_FIELDS = ['fill', 'pencil', 'red', 'timeMs', 'completedTime', 'answerLog', 'finishSummary', 'edited', 'cursor', 'meta', 'note', 'checkDetails'];
 const progressKey = id => `squares.progress.${id}`;
 function keepProgress(p) {
   if (!p || !p.id || !p.fill) return;
@@ -240,6 +240,9 @@ function startClueJob(p, { replace = false } = {}) {
       p.clues = P.cluesFromText(p.cluesText);
       p.cluesStatus = 'done';
       p.ocrText = text;
+      // The setter's note, if the page has one (keep one the user wrote, unless reading everything again).
+      const note = P.noteFrom(text + '\n' + extraText);
+      if (note && (replace || !p.note)) p.note = note;
       const guess = P.guessMeta(text);
       p.meta = p.meta || {};
       for (const k of ['setter', 'number']) if (!p.meta[k] && guess[k]) p.meta[k] = guess[k];
@@ -588,7 +591,7 @@ async function createFromPdf(file) {
       id: newId(), title: file.name ? file.name.replace(/\.pdf$/i, '') : 'Crossword', created: Date.now(), meta,
       image: blob, imageWidth: canvas.width, clueImage: null, corners, rows: grid.rows, cols: grid.cols, blocks: grid.blocks,
       detectedFor: JSON.stringify(corners), cluesText, clues: P.cluesFromText(cluesText), cluesStatus: 'done',
-      ocrText: text, fill: null, stage: 'solve', checkDetails: true,
+      ocrText: text, note: P.noteFrom(text), fill: null, stage: 'solve', checkDetails: true,
     };
     resetFill(p);
     cache.set(p.id, p);
@@ -1227,6 +1230,8 @@ async function solveView(p) {
       saveSoon(p);
     }
   }
+  // Puzzles imported before setter's notes were read: look for one in the text read at import.
+  if (p.note === undefined && p.ocrText) { p.note = P.noteFrom(p.ocrText); saveSoon(p); }
   // Resume clue reading that was interrupted (e.g. app closed mid-way).
   if (p.cluesStatus === 'pending' && !jobs.has(p.id)) startClueJob(p);
 
@@ -1430,9 +1435,12 @@ async function solveView(p) {
   // clue list
   const listItems = new Map();
   const clueList = h('div', { class: 'cluelist' });
+  // The setter's note: at the top of the clue list, and from the ⋯ menu.
+  const noteBox = () => h('div', { class: 'setter-note' }, h('div', { class: 'note-label' }, 'Setter’s note'), h('p', {}, p.note));
+  function showNote() { sheet('Setter’s note', h('div', { class: 'pad' }, h('p', { class: 'note-text' }, p.note))); }
   function renderList() {
     listItems.clear();
-    clueList.replaceChildren(...['across', 'down'].map(d => h('section', {},
+    clueList.replaceChildren(p.note ? noteBox() : '', ...['across', 'down'].map(d => h('section', {},
       h('h3', {}, dirLabel(d)),
       h('ol', {}, num[d].map(w => {
         const body = P.clueBody(clueText(w));
@@ -1811,7 +1819,8 @@ async function solveView(p) {
         if (!confirm('Read all clues from the photo again? This replaces the current clues.')) return;
         startClueJob(p, { replace: true }); s.close(); update();
       } }, '↻  Read clues again') : null,
-      h('button', { onclick: () => { s.close(); editDetails(); } }, '🏷  Details (source, setter, number, date)'),
+      p.note ? h('button', { onclick: () => { s.close(); showNote(); } }, '📝  Setter’s note') : null,
+      h('button', { onclick: () => { s.close(); editDetails(); } }, '🏷  Details (source, setter, number, date, note)'),
       h('button', { onclick: () => {
         if (!confirm('Clear all your answers and reset the timer?')) return;
         stopTimer();
@@ -1843,11 +1852,14 @@ async function solveView(p) {
       number: h('input', { type: 'text', value: m.number, inputmode: 'numeric', placeholder: 'e.g. 1335' }),
       date: h('input', { type: 'date', value: m.date }),
     };
+    const noteInput = h('textarea', { rows: 3, placeholder: 'e.g. NB – 15 clues rely on a code.', autocapitalize: 'sentences' });
+    noteInput.value = p.note || '';
     // Clues read from a photo can bring a setter/number guess while this is open: fill in any blanks.
     const fillGuesses = e => {
       if (e.detail.id !== p.id || !e.detail.done) return;
       for (const k of ['setter', 'number']) if (!inputs[k].value.trim() && p.meta && p.meta[k]) inputs[k].value = p.meta[k];
       if (p.meta && p.meta.date && inputs.date.value === isoDay(p.created)) inputs.date.value = p.meta.date;
+      if (!noteInput.value.trim() && p.note) noteInput.value = p.note;
     };
     bus.addEventListener('clues', fillGuesses);
     const s = sheet(confirm ? 'Check the details' : 'Details', h('div', { class: 'details pad' },
@@ -1856,11 +1868,14 @@ async function solveView(p) {
       field('Setter', inputs.setter), h('datalist', { id: 'dl-setter' }, options('setter')),
       field('Number', inputs.number),
       field('Published', inputs.date),
+      field('Setter’s note', noteInput),
       h('div', { class: 'toolbar flat' }, h('span', { class: 'grow' }, ), h('button', {
         class: 'primary', onclick: () => {
           p.meta = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value.trim()]));
           markEdited(p);
           if (!p.meta.date) p.meta.date = isoDay(p.created || Date.now());
+          p.note = noteInput.value.trim();
+          renderList();
           titleEl.textContent = displayTitle(p);
           saveSoon(p);
           s.close();
