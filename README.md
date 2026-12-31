@@ -24,6 +24,8 @@ normal app and works offline (except clue scanning the first time, which downloa
    followed, and the grid is used to repair misread clue numbers and fill in missing (lengths).
 3. **Setter's note** – a note from the setter (e.g. "NB – 15 clues rely on a code") is read with the clues and shown
    at the top of the clue list and in ⋯ → Setter's note; edit it in ⋯ → Details.
+3. **Themed answers** – press and hold the clue bar and switch on *Themed answer*: its squares are circled, its
+   number gets a ★, and the clue list counts them ("★ Themed: 5 of 15", using the number in the setter's note).
 3. **Solve** – tap a square (tap again to switch Across/Down), type with the built-in keyboard, tap the clue bar
    to switch direction, swipe it left/right for the next/previous clue, press and hold it to look the clue (or some of its words)
    up on DanWord, Power Thesaurus or DuckDuckGo, ☰ for the clue list. The keyboard's

@@ -156,7 +156,7 @@ async function loadPuzzle(id) {
 // Safety copy of each puzzle's progress in localStorage, written straight away on every change. The main store
 // (IndexedDB) saves a moment later and can fail on iPhone (the app is frozen mid-save, or the storage connection
 // drops while it sits in the background); if the copy is newer than what was saved, it wins when the puzzle loads.
-const PROGRESS_FIELDS = ['fill', 'pencil', 'red', 'timeMs', 'completedTime', 'answerLog', 'finishSummary', 'edited', 'cursor', 'meta', 'note', 'checkDetails'];
+const PROGRESS_FIELDS = ['fill', 'pencil', 'red', 'timeMs', 'completedTime', 'answerLog', 'finishSummary', 'edited', 'cursor', 'meta', 'note', 'themed', 'checkDetails'];
 const progressKey = id => `squares.progress.${id}`;
 function keepProgress(p) {
   if (!p || !p.id || !p.fill) return;
@@ -1428,7 +1428,11 @@ async function solveView(p) {
       h('div', { class: 'lookup-sites' }, links,
         // A fixed page, not a search: Wikipedia's list of crossword abbreviations.
         h('a', { class: 'lookup-site', href: 'https://en.wikipedia.org/wiki/Crossword_abbreviations', target: '_blank', rel: 'noopener' },
-          h('b', {}, 'Crossword abbreviations'), h('span', {}, 'Wikipedia')))));
+          h('b', {}, 'Crossword abbreviations'), h('span', {}, 'Wikipedia'))),
+      // Mark this answer as part of the theme (circled squares, ★ by its number).
+      h('label', { class: 'themed-row' },
+        h('span', {}, '★ Themed answer'),
+        h('input', { type: 'checkbox', class: 'switch', checked: isThemed(w) ? '' : null, onchange: e => setThemed(w, e.target.checked) }))));
     sync();
   }
 
@@ -1436,16 +1440,31 @@ async function solveView(p) {
   const listItems = new Map();
   const clueList = h('div', { class: 'cluelist' });
   // The setter's note: at the top of the clue list, and from the ⋯ menu.
-  const noteBox = () => h('div', { class: 'setter-note' }, h('div', { class: 'note-label' }, 'Setter’s note'), h('p', {}, p.note));
+  const noteBox = () => h('div', { class: 'setter-note' },
+    p.note ? [h('div', { class: 'note-label' }, 'Setter’s note'), h('p', {}, p.note)] : null,
+    themedCount() ? h('div', { class: 'note-count' }, `★ Themed: ${themedCount()}${themedTarget() ? ` of ${themedTarget()}` : ''}`) : null);
+  // Themed answers, marked by hand: { "across:12": true }, keyed by the answer's first part.
+  p.themed = p.themed || {};
+  const isThemed = w => !!(w && p.themed[answerKey(w)]);
+  const themedCount = () => Object.keys(p.themed).length;
+  // How many the note says there are: "15 clues rely on a code" -> 15.
+  const themedTarget = () => {
+    const m = String(p.note || '').match(/\b(\d{1,2})\s+(?:[a-z-]+\s+){0,3}?(?:clues|answers|entries|solutions|words|lights)\b/i);
+    return m ? +m[1] : 0;
+  };
+  function setThemed(w, on) {
+    if (on) p.themed[answerKey(w)] = true; else delete p.themed[answerKey(w)];
+    markEdited(p); saveSoon(p); renderList(); update();
+  }
   function showNote() { sheet('Setter’s note', h('div', { class: 'pad' }, h('p', { class: 'note-text' }, p.note))); }
   function renderList() {
     listItems.clear();
-    clueList.replaceChildren(p.note ? noteBox() : '', ...['across', 'down'].map(d => h('section', {},
+    clueList.replaceChildren(p.note || themedCount() ? noteBox() : '', ...['across', 'down'].map(d => h('section', {},
       h('h3', {}, dirLabel(d)),
       h('ol', {}, num[d].map(w => {
         const body = P.clueBody(clueText(w));
         const li = h('li', { onclick: e => { selectWord(refTarget(e.target) || w); document.body.classList.remove('list-open'); } },
-          h('b', {}, w.num),
+          h('b', {}, w.num, isThemed(w) ? h('span', { class: 'star' }, '★') : null),
           h('div', { class: 'li-text' }, h('span', {}, body ? clueNodes(body) : h('i', {}, `(${w.cells.length})`)), mainOf(w) === w ? depsLine(w) : null));
         listItems.set(w, li);
         return li;
@@ -1494,6 +1513,7 @@ async function solveView(p) {
 
   let focusWord;   // the clue in focus, to put the black pen back when it changes
   function update() {
+    const themedCells = new Set(allWords.filter(isThemed).flatMap(x => x.cells));
     const w = wordOf(sel, dir);
     const parts = w ? groupWords(w) : [];
     const focus = w ? mainOf(w) : null;
@@ -1507,6 +1527,7 @@ async function solveView(p) {
       c.classList.toggle('word', inWord.has(i) && i !== sel);
       c.classList.toggle('pencil', !!(p.fill[i] && p.pencil[i]));
       c.classList.toggle('red', !!(p.fill[i] && p.red[i] && !p.pencil[i]));
+      c.classList.toggle('themed', themedCells.has(i));
       c.letter.textContent = p.fill[i] || '';
     }
     if (w) {
@@ -1517,7 +1538,8 @@ async function solveView(p) {
       if (jobs.has(p.id)) fallback = jobLabel(p.id);
       else if (p.cluesStatus === 'failed') fallback = `Couldn't read the clues — use ⋯ → Edit clue (${len} letters)`;
       else fallback = `No clue text — ${len} letters · ⋯ → Edit clue to add`;
-      clueNum.replaceChildren(...parts.map(x => h('span', {}, shortName(x))));
+      clueNum.replaceChildren(...parts.map((x, k) => h('span', { class: 'part' }, shortName(x),
+        k === parts.length - 1 && isThemed(w) ? h('span', { class: 'star' }, '★') : null)));
       clueLabel.replaceChildren(...(t ? clueNodes(t) : [h('i', {}, fallback)]), depsLine(main) || '');
     } else { clueNum.textContent = ''; clueLabel.textContent = ''; }
     for (const [word, li] of listItems) {
