@@ -21,8 +21,10 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
   bar or tap a square twice to switch direction).
 - [x] **Swipe the clue bar** left/right for the next/previous clue; arrows removed.
 - [x] **Skip finished clues** (no empty and no pencilled squares) when moving to the next clue.
-- [ ] **Setter's note** – show a note or instruction from the setter for the crossword. *(Details to be agreed
-  first: where the note comes from and where it's shown.)*
+- [x] **Setter's note** – read from the page (a paragraph starting "NB", "Note", "Setter's note"… or a sentence
+  before the clues, e.g. DA #1342's "NB – Rather than a definition, 15 clues rely on a code."). Shown at the top of
+  the clue list and in ⋯ → Setter's note; checked/edited in Details (and the check after import). Older imports
+  pick theirs up from the saved text when opened.
 - [x] **Tidy the top bar** – move the *Edit clue* and *Show photo* buttons into the ⋯ menu.
 - [ ] **Header still slightly blurred on iPhone** (home-screen app, see screenshot from 19 Nov): the iPhone
   blurs the top strip of the screen, and the header still sits inside it. Tried removing `viewport-fit=cover`
