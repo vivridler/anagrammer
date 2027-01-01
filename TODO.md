@@ -24,7 +24,8 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [x] **Themed answers** – press and hold the clue bar → *Themed answer* switch (foot of the Look up sheet). Themed
   squares are shaded light purple; a black ★ sits beside the clue number in the clue bar and list;
   the clue list shows "★ Themed: 5 of 15", taking the 15 from the setter's note when it gives one.
-- [ ] **Colour palette** – review the colours used throughout the app. *(Later.)*
+- [x] **Colour palette** – now Apple's iOS system colours (system blue buttons, yellow square, pale blue answer,
+  systemPurple tint for themed answers; true-black dark mode), all kept as named colours at the top of `app.css`.
 - [ ] **Two kinds of themed mark** (e.g. theme words and unclued answers, in two colours). *(Left for now.)*
 - [x] **Setter's note** – read from the page (a paragraph starting "NB", "Note", "Setter's note"… or a sentence
   before the clues, e.g. DA #1342's "NB – Rather than a definition, 15 clues rely on a code."). Shown at the top of

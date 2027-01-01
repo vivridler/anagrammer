@@ -1,41 +1,45 @@
 :root {
-  --bg: #f4f5f7;
+  --bg: #f2f2f7;            /* iOS grouped background */
   --surface: #ffffff;
-  --text: #111827;
-  --muted: #6b7280;
-  --line: #d1d5db;
-  --accent: #1d4ed8;
+  --text: #000000;           /* label */
+  --muted: #8a8a8e;          /* secondary label */
+  --line: #c6c6c8;           /* separator */
+  --accent: #007aff;         /* systemBlue */
   --accent-text: #ffffff;
-  --sel: #fde047;
-  --word: #bfdbfe;
-  --block: #111827;
+  --sel: #ffcc00;            /* systemYellow */
+  --word: #cce4ff;           /* systemBlue tint */
+  --block: #1c1c1e;
   --cell-bg: #ffffff;
-  --cell-text: #111827;
+  --cell-text: #000000;
   --key: #ffffff;
-  --key-text: #111827;
-  --danger: #b91c1c;
-  --ok: #15803d;
-  --warn: #b45309;
+  --key-text: #000000;
+  --danger: #ff3b30;         /* systemRed */
+  --ok: #34c759;             /* systemGreen */
+  --warn: #ff9500;           /* systemOrange */
+  --pencil: #8e8e93;         /* systemGray */
+  --themed: #efe1fa;         /* systemPurple tint */
+  --word-strong: #99c8ff;    /* answer highlight on the light squares in dark mode */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b0f17;
-    --surface: #161b26;
-    --text: #e5e7eb;
-    --muted: #9ca3af;
-    --line: #2b3342;
-    --accent: #3b82f6;
-    --sel: #ca8a04;
-    --word: #1e3a8a;
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --text: #ffffff;
+    --muted: #8e8e93;
+    --line: #38383a;
+    --accent: #0a84ff;
+    --sel: #ffd60a;
+    --word: #0a3d73;
     --block: #000000;
-    --cell-bg: #e5e7eb;
-    --cell-text: #0b0f17;
-    --key: #2b3342;
-    --key-text: #e5e7eb;
-    --danger: #f87171;
-    --ok: #4ade80;
-    --warn: #fbbf24;
+    --cell-bg: #e5e5ea;
+    --cell-text: #000000;
+    --key: #636366;
+    --key-text: #ffffff;
+    --danger: #ff453a;
+    --ok: #30d158;
+    --warn: #ff9f0a;
+    --themed: #dcc2f0;
     color-scheme: dark;
   }
 }
@@ -211,8 +215,8 @@ h2.section { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; 
 .cell.word { background: var(--word); }
 .cell.sel { background: var(--sel); }
 @media (prefers-color-scheme: dark) {
-  .cell.word { background: #93c5fd; }
-  .cell.sel { background: #facc15; }
+  .cell.word { background: var(--word-strong); }
+  .cell.sel { background: var(--sel); }
 }
 .cell .n { position: absolute; top: 0; left: 2px; font-size: calc(var(--cell) * .3); line-height: 1.1; }
 .cell .l { font-size: calc(var(--cell) * .62); font-weight: 600; line-height: 1; margin-top: calc(var(--cell) * .12); }
@@ -265,7 +269,7 @@ body.list-open .cluelist { display: block; }
 
 .toast {
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-  background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px;
+  background: #1c1c1e; color: #fff; padding: 10px 16px; border-radius: 999px;
   z-index: 100; font-size: 15px; box-shadow: 0 4px 16px rgba(0,0,0,.3);
   max-width: calc(100% - 32px); text-align: center;
 }
@@ -314,10 +318,10 @@ body.list-open .cluelist { display: block; }
   display: grid; place-items: center; color: var(--text);
 }
 .cluebar .pencil-btn.on { background: var(--accent); color: #fff; }
-.kbd.pencil .key { color: #8a94a6; }
+.kbd.pencil .key { color: var(--pencil); }
 
 /* ---- pencil (tentative) letters ---- */
-.cell.pencil .l { color: #8a94a6; font-weight: 400; font-style: italic; }
+.cell.pencil .l { color: var(--pencil); font-weight: 400; font-style: italic; }
 
 /* ---- word breaks and hyphens from the clue's (lengths) ---- */
 .mk { position: absolute; pointer-events: none; z-index: 2; background: var(--block); }
@@ -459,8 +463,8 @@ body.solving .kbd { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
 
 /* ---- header squares in dark mode: white outlines (also around the trailing black square) ---- */
 @media (prefers-color-scheme: dark) {
-  .brand-word .tile { border-color: #f3f4f6; color: #f3f4f6; background: var(--surface); }
-  .brand-word .tile.block { background: #000; border-color: #f3f4f6; }
+  .brand-word .tile { border-color: var(--text); color: var(--text); background: var(--surface); }
+  .brand-word .tile.block { background: #000; border-color: var(--text); }
 }
 
 /* ---- keep headers in place: the page itself never scrolls or bounces (iPhone rubber-banding moved the
@@ -495,11 +499,10 @@ body { background: var(--surface); }
 .filter-empty { text-align: center; margin-top: 24px; }
 
 /* ---- pens: black (default), pencil (grey), red ---- */
-:root { --red-ink: #d4202a; }
-@media (prefers-color-scheme: dark) { :root { --red-ink: #e11d2e; } }
+:root { --red-ink: #ff3b30; }
 .cell.red .l { color: var(--red-ink); }
 .key.pencil-key[data-pen="ink"] { color: var(--key-text); background: var(--key); }
-.key.pencil-key[data-pen="pencil"] { color: #fff; background: #8a94a6; }
+.key.pencil-key[data-pen="pencil"] { color: #fff; background: var(--pencil); }
 .key.pencil-key[data-pen="red"] { color: #fff; background: var(--red-ink); }
 .kbd.red .key:not(.pencil-key) { color: var(--red-ink); }
 
@@ -535,8 +538,7 @@ body { background: var(--surface); }
 .field textarea { resize: vertical; line-height: 1.35; }
 
 /* Themed answers: light purple squares (the answer you're on keeps its blue/yellow), and a black ★ by the clue number */
-.cell.themed:not(.word):not(.sel) { background: #ece9fb; }
-@media (prefers-color-scheme: dark) { .cell.themed:not(.word):not(.sel) { background: #d4cdf7; } }
+.cell.themed:not(.word):not(.sel) { background: var(--themed); }
 .cell .n { z-index: 1; }
 .star { color: var(--text); font-size: .85em; margin-left: 2px; }
 .clue-num .part { white-space: nowrap; }
@@ -547,5 +549,5 @@ body { background: var(--surface); }
 .themed-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 2px 0; font-size: 15px; color: var(--muted); }
 .switch { appearance: none; -webkit-appearance: none; flex: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--line); position: relative; transition: background .15s; cursor: pointer; }
 .switch::after { content: ''; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
-.switch:checked { background: #34c759; }
+.switch:checked { background: var(--ok); }
 .switch:checked::after { transform: translateX(16px); }
