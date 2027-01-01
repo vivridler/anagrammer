@@ -215,7 +215,7 @@ h2.section { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; 
   .cell.sel { background: #facc15; }
 }
 .cell .n { position: absolute; top: 0; left: 2px; font-size: calc(var(--cell) * .3); line-height: 1.1; }
-.cell .l { font-size: calc(var(--cell) * .62); font-weight: 600; line-height: 1; margin-top: calc(var(--cell) * .12); }
+.cell .l { font-size: calc(var(--cell) * .56); font-weight: 600; line-height: 1; }   /* centred in the square, small enough to clear the number */
 
 .cluebar {
   display: flex; align-items: stretch; flex: none;
@@ -536,8 +536,8 @@ body { background: var(--surface); }
 
 /* Themed answers: a light circle filling the square (the number sits over it), and a black ★ by the clue number */
 .cell.themed::after {
-  content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  border: 1.5px solid var(--theme-ring, rgba(0, 0, 0, .22));
+  content: ''; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none;   /* out to the grid lines */
+  border: 1.5px solid rgba(0, 0, 0, .55);   /* squares stay light in dark mode too */
 }
 .cell .n { z-index: 1; }
 .star { color: var(--text); font-size: .85em; margin-left: 2px; }
@@ -551,4 +551,3 @@ body { background: var(--surface); }
 .switch::after { content: ''; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
 .switch:checked { background: #34c759; }
 .switch:checked::after { transform: translateX(16px); }
-@media (prefers-color-scheme: dark) { :root { --theme-ring: rgba(255, 255, 255, .28); } }
