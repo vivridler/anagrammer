@@ -22,8 +22,9 @@ Ideas and fixes for the crossword app (`crossword/`). Newest at the bottom.
 - [x] **Swipe the clue bar** left/right for the next/previous clue; arrows removed.
 - [x] **Skip finished clues** (no empty and no pencilled squares) when moving to the next clue.
 - [x] **Themed answers** – press and hold the clue bar → *Themed answer* switch (foot of the Look up sheet). Themed
-  squares get a darker circle out to the grid lines (letters centred in every square); a black ★ sits beside the clue number in the clue bar and list;
+  squares are shaded light purple (letters centred in every square); a black ★ sits beside the clue number in the clue bar and list;
   the clue list shows "★ Themed: 5 of 15", taking the 15 from the setter's note when it gives one.
+- [ ] **Colour palette** – review the colours used throughout the app. *(Later.)*
 - [ ] **Two kinds of themed mark** (e.g. theme words and unclued answers, in two colours). *(Left for now.)*
 - [x] **Setter's note** – read from the page (a paragraph starting "NB", "Note", "Setter's note"… or a sentence
   before the clues, e.g. DA #1342's "NB – Rather than a definition, 15 clues rely on a code."). Shown at the top of

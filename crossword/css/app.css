@@ -534,11 +534,9 @@ body { background: var(--surface); }
 .note-text { font-size: 17px; line-height: 1.45; margin: 4px 0 16px; }
 .field textarea { resize: vertical; line-height: 1.35; }
 
-/* Themed answers: a light circle filling the square (the number sits over it), and a black ★ by the clue number */
-.cell.themed::after {
-  content: ''; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none;   /* out to the grid lines */
-  border: 1.5px solid rgba(0, 0, 0, .55);   /* squares stay light in dark mode too */
-}
+/* Themed answers: light purple squares (the answer you're on keeps its blue/yellow), and a black ★ by the clue number */
+.cell.themed:not(.word):not(.sel) { background: #ece9fb; }
+@media (prefers-color-scheme: dark) { .cell.themed:not(.word):not(.sel) { background: #d4cdf7; } }
 .cell .n { z-index: 1; }
 .star { color: var(--text); font-size: .85em; margin-left: 2px; }
 .clue-num .part { white-space: nowrap; }
