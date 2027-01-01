@@ -215,7 +215,7 @@ h2.section { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; 
   .cell.sel { background: #facc15; }
 }
 .cell .n { position: absolute; top: 0; left: 2px; font-size: calc(var(--cell) * .3); line-height: 1.1; }
-.cell .l { font-size: calc(var(--cell) * .56); font-weight: 600; line-height: 1; }   /* centred in the square, small enough to clear the number */
+.cell .l { font-size: calc(var(--cell) * .62); font-weight: 600; line-height: 1; margin-top: calc(var(--cell) * .12); }
 
 .cluebar {
   display: flex; align-items: stretch; flex: none;
